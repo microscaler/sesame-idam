@@ -150,19 +150,21 @@ export const verifyPhoneOtp = (tenantId: string, phone: string, code: string) =>
 
 /** Request an email magic link. Always "succeeds". */
 export const sendMagicLink = (tenantId: string, email: string) =>
-  post<{ success: boolean; message: string }>('/auth/magic-link', tenantId, { email });
+  post<{ success: boolean; message: string }>('/auth/login/magic-link', tenantId, { email });
 
 /** Consume a magic-link token (the "click") → tokens. */
 export const verifyMagicLink = (tenantId: string, token: string) =>
-  post<SignInResult>('/auth/verify-magic', tenantId, { token });
+  post<SignInResult>('/auth/login/magic-link/verify', tenantId, { token });
 
 /** Request a password-reset link. Always "succeeds" — advance the UI regardless. */
-export const forgotPassword = (tenantId: string, email: string) =>
-  post<{ success: boolean; message: string }>('/auth/password/forgot', tenantId, { email });
+/** Request a reset link. The client names the tenant (and is carried into the emailed link). */
+export const forgotPassword = (tenantId: string, clientId: string, email: string) =>
+  post<{ success: boolean; message: string }>('/auth/password/forgot', tenantId, { email, client_id: clientId });
 
 /** Consume a reset token and set a new password. Does NOT sign the user in. */
-export const resetPassword = (tenantId: string, token: string, newPassword: string) =>
+export const resetPassword = (tenantId: string, clientId: string, token: string, newPassword: string) =>
   post<{ success: boolean; message: string }>('/auth/password/reset', tenantId, {
+    client_id: clientId,
     token,
     new_password: newPassword,
   });

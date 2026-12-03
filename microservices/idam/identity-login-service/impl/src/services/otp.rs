@@ -210,9 +210,16 @@ pub fn create_password_reset(tenant: &str, user_id: &str) -> Result<String> {
 
 /// Build the clickable reset URL delivered to the user.
 #[must_use]
-pub fn password_reset_url(tenant: &str, token: &str) -> String {
+pub fn password_reset_url(tenant: &str, client_id: &str, token: &str) -> String {
     let base = link_base("PASSWORD_RESET_BASE_URL", "reset-password");
-    format!("{base}?tenant={tenant}&token={token}")
+    // The reset API binds the tenant through the registered client, so the page the link opens needs it (3 Dec 2026:
+    // without it every emailed reset failed request validation).
+    let enc = |v: &str| url::form_urlencoded::byte_serialize(v.as_bytes()).collect::<String>();
+    format!(
+        "{base}?tenant={}&client_id={}&token={token}",
+        enc(tenant),
+        enc(client_id)
+    )
 }
 
 /// Consume a password-reset token (single use). Returns the bound `user_id`,

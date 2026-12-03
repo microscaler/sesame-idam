@@ -34,6 +34,11 @@ export interface SignInProps {
   title?: string;
   /** The forgot-password page, carrying this sign-in request so its "Back to sign in" returns to it. */
   forgotHref?: string;
+  /**
+   * Offer "Email me a sign-in link" (default true). Not inside an application's sign-in request: the link opens a new
+   * page that cannot finish that request, so the email code (typed into this page) is offered instead.
+   */
+  magicLink?: boolean;
   /** Offered when the deployment opens sign-up: switch to creating an account in this same request. */
   onSignUp?: () => void;
 }
@@ -182,18 +187,20 @@ export function SignIn(props: SignInProps) {
           >
             Email me a code
           </Button>
-          <Button
-            variant="ghost"
-            full
-            loading={busy()}
-            disabled={!email()}
-            onClick={() => run(async () => {
-              await sendMagicLink(props.tenantId, email());
-              setStep('link-sent');
-            })}
-          >
-            Email me a sign-in link
-          </Button>
+          <Show when={props.magicLink !== false}>
+            <Button
+              variant="ghost"
+              full
+              loading={busy()}
+              disabled={!email()}
+              onClick={() => run(async () => {
+                await sendMagicLink(props.tenantId, email());
+                setStep('link-sent');
+              })}
+            >
+              Email me a sign-in link
+            </Button>
+          </Show>
         </div>
         <Show when={props.onSignUp}>
           <p class="mt-5 border-t border-gray-100 pt-4 text-center text-theme-sm text-gray-500 dark:border-gray-800">

@@ -205,7 +205,8 @@ export function App() {
       <Show when={status() === 'ready' && isReset}>
         <ResetPassword
           tenantId={tenantId}
-          signInHref={signInHref}
+          clientId={clientId}
+          signInHref={!isOidc && !redirectUri && home ? home : signInHref}
           token={path.includes('reset-password') ? (magicToken ?? undefined) : undefined}
         />
       </Show>
@@ -220,6 +221,7 @@ export function App() {
           initialChallenge={magicChallenge()}
           onAuthenticated={(t) => void complete(t)}
           forgotHref={forgotHref}
+          magicLink={!isOidc}
           onSignUp={signUpOpen ? () => setScreen('signup') : undefined}
         />
       </Show>

@@ -75,9 +75,9 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> HttpJson<serde_json::Value> 
         Some(user) if user.status == STATUS_ACTIVE => {
             match otp::create_password_reset(&tenant_id, &user.id.to_string()) {
                 Ok(token) => {
-                    let url = otp::password_reset_url(&tenant_id, &token);
+                    let url = otp::password_reset_url(&tenant_id, &req.data.client_id, &token);
                     let body = format!(
-                        "Reset your Sesame password with this link:\n\n{url}\n\nIt expires in 15 minutes and can be used once. If you did not request this, you can safely ignore this email — your password has not changed."
+                        "Reset your password with this link:\n\n{url}\n\nIt expires in 15 minutes and can be used once. If you did not request this, you can safely ignore this email — your password has not changed."
                     );
                     if let Err(e) = email::send_email(&recipient, "Reset your password", &body) {
                         tracing::error!(error = %e, tenant = %tenant_id, "password reset delivery failed");

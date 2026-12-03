@@ -17,7 +17,14 @@ import { AuthError, forgotPassword, resetPassword } from '../lib/api';
  *  - Success does not sign the user in — we send them to sign-in, which
  *    exercises the new password.
  */
-export function ResetPassword(props: { tenantId: string; token?: string; /** Back to the sign-in request this page came from. */ signInHref?: string }) {
+export function ResetPassword(props: {
+  tenantId: string;
+  /** The registered client: the reset API binds the tenant through it (and the emailed link carries it). */
+  clientId: string;
+  token?: string;
+  /** Back to the sign-in request this page came from. */
+  signInHref?: string;
+}) {
   const [email, setEmail] = createSignal('');
   const [password, setPassword] = createSignal('');
   const [confirm, setConfirm] = createSignal('');
@@ -65,7 +72,7 @@ export function ResetPassword(props: { tenantId: string; token?: string; /** Bac
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
-                  await resetPassword(props.tenantId, props.token!, password());
+                  await resetPassword(props.tenantId, props.clientId, props.token!, password());
                   setDone(true);
                 });
               }}
@@ -77,7 +84,7 @@ export function ResetPassword(props: { tenantId: string; token?: string; /** Bac
                 required
                 value={password()}
                 onInput={(e) => setPassword(e.currentTarget.value)}
-                hint="At least 12 characters, with upper, lower, number and symbol."
+                hint="At least 8 characters."
               />
               <Field
                 label="Confirm new password"
@@ -115,7 +122,7 @@ export function ResetPassword(props: { tenantId: string; token?: string; /** Bac
               onSubmit={(e) => {
                 e.preventDefault();
                 void run(async () => {
-                  await forgotPassword(props.tenantId, email());
+                  await forgotPassword(props.tenantId, props.clientId, email());
                   setSent(true); // unconditional — generic response by design
                 });
               }}
