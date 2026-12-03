@@ -27,7 +27,11 @@ pub fn active_org_roles<E: LifeExecutor>(
         .ok()?;
     let role: String = row.get(0);
     let role = role.trim();
-    Some(if role.is_empty() { vec![] } else { vec![role.to_string()] })
+    Some(if role.is_empty() {
+        vec![]
+    } else {
+        vec![role.to_string()]
+    })
 }
 
 /// [`active_org_roles`] from string ids (as tokens and sessions carry them).

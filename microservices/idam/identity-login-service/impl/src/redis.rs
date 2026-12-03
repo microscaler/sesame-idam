@@ -22,7 +22,11 @@ fn get_redis_connection() -> Result<sesame_common::redis_pool::PooledConnection<
 /// # Errors
 ///
 /// Returns an error if Redis is unavailable or the write fails.
-pub fn store_refresh_token(token: &RefreshToken, org_id: &str, absolute_expiry: i64) -> Result<u64> {
+pub fn store_refresh_token(
+    token: &RefreshToken,
+    org_id: &str,
+    absolute_expiry: i64,
+) -> Result<u64> {
     use sesame_common::refresh_session::{create_issuing_version, Policy, SessionToken};
 
     let session = SessionToken {

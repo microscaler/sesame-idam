@@ -104,7 +104,12 @@ pub fn issue_rotated_tokens(
     let (org, org_roles) = if org_id.is_empty() {
         (None, vec![])
     } else {
-        match sesame_idam_database::active_org_roles_str(sesame_idam_database::db(), &token.sub, org_id, tenant_id) {
+        match sesame_idam_database::active_org_roles_str(
+            sesame_idam_database::db(),
+            &token.sub,
+            org_id,
+            tenant_id,
+        ) {
             Some(roles) => (Some(org_id.to_string()), roles),
             None => (None, vec![]),
         }
