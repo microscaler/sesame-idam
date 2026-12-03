@@ -286,6 +286,7 @@ fn rotate_refresh_token_bound(
         tenant_id,
         token_version,
         claims.authn.as_ref(),
+        &token.org_id,
     ) {
         Ok(issued) => issued,
         Err(e) => {

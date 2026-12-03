@@ -75,6 +75,7 @@ pub fn truncate_authz_claims_permissions(sx: SesameAuthzClaims) -> SesameAuthzCl
         tenant: sx.tenant,
         portal: sx.portal,
         roles: sx.roles,
+        org_roles: sx.org_roles,
         permissions: truncate_permissions(sx.permissions),
         entitlements_ref: sx.entitlements_ref,
         entitlements_hash: sx.entitlements_hash,

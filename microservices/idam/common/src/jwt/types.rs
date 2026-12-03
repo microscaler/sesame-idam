@@ -122,6 +122,10 @@ pub struct SesameAuthzClaims {
     pub portal: String,
     /// Coarse-grained role names (e.g., ["admin", "billing-viewer"])
     pub roles: Vec<String>,
+    /// The roles held in the token's organisation (`org_id`), e.g. `["OWNER"]`; empty without one. Never tenant-wide:
+    /// a consumer reads them only together with `org_id` (sesame_idam_database::active_org_roles).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub org_roles: Vec<String>,
     /// Coarse-grained permission hints (bounded set for common path).
     /// For fine-grained checks, use `entitlements_ref` to fetch full ACL from cache.
     pub permissions: Vec<String>,
@@ -367,6 +371,10 @@ impl AccessClaims {
         if self.sx.tenant.is_empty() {
             return Err(JwtValidationError::MissingAuthzClaims);
         }
+        // An organisation's roles mean nothing without the organisation: never read them as tenant-wide.
+        if !self.sx.org_roles.is_empty() && self.org_id.as_deref().is_none_or(str::is_empty) {
+            return Err(JwtValidationError::MissingAuthzClaims);
+        }
         if let Some(risk) = &self.sx.risk {
             if !["normal", "elevated", "critical"].contains(&risk.as_str()) {
                 return Err(JwtValidationError::InvalidRisk);
@@ -447,6 +455,7 @@ impl SesameAuthzClaims {
             tenant,
             portal,
             roles,
+            org_roles: Vec::new(),
             permissions,
             entitlements_ref: None,
             entitlements_hash: None,

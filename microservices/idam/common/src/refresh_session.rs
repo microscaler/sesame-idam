@@ -113,6 +113,10 @@ pub struct SessionToken {
     pub tenant_id: String,
     #[serde(default)]
     pub scopes: String,
+    /// The organisation the session was signed in to (`org_id` of its access tokens; empty: none). A rotation keeps it,
+    /// so a refreshed token stays in the organisation the user chose (set_active_organization starts a new session).
+    #[serde(default)]
+    pub org_id: String,
 }
 
 /// A live session as stored.
@@ -128,6 +132,8 @@ pub struct Session {
     pub client_id: String,
     pub tenant_id: String,
     pub scopes: String,
+    /// The session's organisation ([`SessionToken::org_id`]); empty: none.
+    pub org_id: String,
     /// Absolute expiry (unix seconds).
     pub abs: i64,
 }
@@ -150,6 +156,7 @@ impl Session {
             client_id: get("client_id"),
             tenant_id: get("tenant_id"),
             scopes: get("scopes"),
+            org_id: get("org_id"),
             abs: get("abs").parse().unwrap_or(0),
         })
     }
@@ -167,6 +174,7 @@ impl Session {
             client_id: self.client_id.clone(),
             tenant_id: self.tenant_id.clone(),
             scopes: self.scopes.clone(),
+            org_id: self.org_id.clone(),
         }
     }
 }
@@ -488,6 +496,7 @@ fn push_create(
             ("client_id", token.client_id.as_str()),
             ("tenant_id", token.tenant_id.as_str()),
             ("scopes", token.scopes.as_str()),
+            ("org_id", token.org_id.as_str()),
         ])
         .ignore()
         .cmd("HSET")
@@ -528,6 +537,7 @@ mod tests {
             client_id: "c1".into(),
             tenant_id: "t1".into(),
             scopes: "openid".into(),
+            org_id: String::new(),
             abs: NOW + 1000,
         }
     }
@@ -543,6 +553,7 @@ mod tests {
             client_id: "c1".into(),
             tenant_id: "t1".into(),
             scopes: "openid".into(),
+            org_id: String::new(),
         }
     }
 

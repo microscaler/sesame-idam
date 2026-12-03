@@ -13,9 +13,11 @@ use std::sync::{Arc, OnceLock};
 
 use lifeguard::{query_value, DatabaseConfig, LifeguardPool, PooledLifeExecutor};
 
+mod org_roles;
 mod pre_auth_tenant;
 mod rls_context;
 
+pub use org_roles::{active_org_roles, active_org_roles_str};
 pub use pre_auth_tenant::with_pre_auth_tenant;
 pub use rls_context::{session_context_from_validated_claims, RlsContextError};
 

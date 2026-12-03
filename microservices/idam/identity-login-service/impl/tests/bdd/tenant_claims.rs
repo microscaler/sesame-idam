@@ -578,6 +578,7 @@ fn scenario_empty_sx_tenant_rejected() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: String::new(), // Empty — corrupted data
             portal: "web".to_string(),
             roles: vec![],

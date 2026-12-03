@@ -65,6 +65,7 @@ pub fn issue_rotated_tokens(
     tenant_id: &str,
     token_version: u64,
     ceremony: Option<&sesame_common::authn::Authn>,
+    org_id: &str,
 ) -> Result<IssuedRefreshPair, IssueError> {
     let now = chrono::Utc::now().timestamp();
     let access_ttl = access_ttl_secs();
@@ -97,10 +98,22 @@ pub fn issue_rotated_tokens(
         }
     });
 
+    // The session's organisation (sign-in or set_active_organization chose it) and the roles held in it, re-read like the
+    // tenant roles above: a member who left (or was removed) refreshes into a token without the organisation. Before
+    // 3 Dec 2026 a rotation dropped `org_id` altogether, so a desk member left their desk at the first refresh.
+    let (org, org_roles) = if org_id.is_empty() {
+        (None, vec![])
+    } else {
+        match sesame_idam_database::active_org_roles_str(sesame_idam_database::db(), &token.sub, org_id, tenant_id) {
+            Some(roles) => (Some(org_id.to_string()), roles),
+            None => (None, vec![]),
+        }
+    };
     let sx = SesameAuthzClaimsBuilder::new()
         .tenant(tenant_id)
         .portal(&token.client_id)
         .roles(authz.roles)
+        .org_roles(org_roles)
         .permissions(authz.permissions)
         .build()
         .map_err(|e| IssueError::Claims(e.to_string()))?;
@@ -120,6 +133,7 @@ pub fn issue_rotated_tokens(
         .tenant_id(tenant_id)
         .user_id(&token.sub)
         .user_type("customer")
+        .org_id_opt(org)
         .sx(sx)
         .authn(ceremony.cloned())
         .build()

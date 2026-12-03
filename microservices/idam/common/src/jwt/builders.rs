@@ -9,6 +9,7 @@ pub struct SesameAuthzClaimsBuilder {
     tenant: Option<String>,
     portal: Option<String>,
     roles: Option<Vec<String>>,
+    org_roles: Vec<String>,
     permissions: Option<Vec<String>>,
     entitlements_ref: Option<String>,
     entitlements_hash: Option<String>,
@@ -22,6 +23,7 @@ impl SesameAuthzClaimsBuilder {
             tenant: None,
             portal: None,
             roles: None,
+            org_roles: Vec::new(),
             permissions: None,
             entitlements_ref: None,
             entitlements_hash: None,
@@ -42,6 +44,13 @@ impl SesameAuthzClaimsBuilder {
     #[must_use]
     pub fn roles(mut self, roles: Vec<String>) -> Self {
         self.roles = Some(roles);
+        self
+    }
+
+    /// The roles held in the token's organisation (only with an `org_id`).
+    #[must_use]
+    pub fn org_roles(mut self, org_roles: Vec<String>) -> Self {
+        self.org_roles = org_roles;
         self
     }
 
@@ -75,6 +84,7 @@ impl SesameAuthzClaimsBuilder {
                 .portal
                 .ok_or_else(|| JwtError::MissingRequiredField("portal".into()))?,
             roles: self.roles.unwrap_or_default(),
+            org_roles: self.org_roles,
             permissions: self.permissions.unwrap_or_default(),
             entitlements_ref: self.entitlements_ref,
             entitlements_hash: self.entitlements_hash,

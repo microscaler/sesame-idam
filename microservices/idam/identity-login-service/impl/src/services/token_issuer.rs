@@ -146,7 +146,7 @@ pub fn issue_tokens_for_client(
     // and kept for the access token's lifetime; `ver` below). It used to be a new connection plus SET NX, GET and
     // EXPIRE, then the session on a pooled connection. Should signing fail after this, the stored session belongs to a
     // token that was never issued and simply expires.
-    let token_version = match crate::redis::store_refresh_token(&metadata, absolute_expiry) {
+    let token_version = match crate::redis::store_refresh_token(&metadata, org_id.unwrap_or(""), absolute_expiry) {
         Ok(version) => version,
         Err(e) => {
             tracing::warn!(
@@ -162,10 +162,18 @@ pub fn issue_tokens_for_client(
             1
         }
     };
+    // The roles held in the token's organisation (`org_roles`, never in the tenant-wide `roles`). Callers resolve the
+    // organisation from an active membership; a membership that cannot be confirmed here leaves the roles out.
+    let org_roles = org_id
+        .and_then(|org| {
+            sesame_idam_database::active_org_roles_str(sesame_idam_database::db(), user_id, org, tenant_id)
+        })
+        .unwrap_or_default();
     let sx = SesameAuthzClaimsBuilder::new()
         .tenant(tenant_id)
         .portal(portal)
         .roles(roles)
+        .org_roles(org_roles)
         .permissions(permissions)
         .build()
         .map_err(|e| IssueError::Claims(e.to_string()))?;

@@ -26,6 +26,7 @@ fn test_pii_fields_not_in_token() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: "tenant-1".to_string(),
             portal: "web".to_string(),
             roles: vec!["admin".to_string()],
@@ -211,6 +212,7 @@ fn test_large_entitlements_set_stays_under_budget() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: "tenant-1".to_string(),
             portal: "web".to_string(),
             roles: vec!["admin".to_string()],
@@ -236,6 +238,7 @@ fn test_large_entitlements_set_stays_under_budget() {
 #[test]
 fn test_sesame_authz_claims_full_round_trip() {
     let sx = SesameAuthzClaims {
+        org_roles: vec![],
         tenant: "tenant-1".to_string(),
         portal: "web".to_string(),
         roles: vec!["admin".to_string(), "billing".to_string()],
@@ -428,6 +431,7 @@ fn test_validation_rejects_missing_sx_tenant() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: String::new(),
             portal: "web".to_string(),
             roles: vec![],
@@ -518,6 +522,7 @@ fn test_validation_accepts_valid_risk_values() {
             user_type: "customer".to_string(),
             org_id: None,
             sx: SesameAuthzClaims {
+                org_roles: vec![],
                 tenant: "tenant-1".to_string(),
                 portal: "web".to_string(),
                 roles: vec![],
@@ -556,6 +561,7 @@ fn test_validation_rejects_invalid_risk() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: "tenant-1".to_string(),
             portal: "web".to_string(),
             roles: vec![],
@@ -672,6 +678,7 @@ fn test_token_size_under_budget() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: "tenant-1".to_string(),
             portal: "web".to_string(),
             roles,
@@ -790,6 +797,7 @@ fn test_truncated_authz_claims_fits_budget() {
     let roles: Vec<String> = (0..5).map(|i| format!("role-{i}")).collect();
 
     let sx = SesameAuthzClaims {
+        org_roles: vec![],
         tenant: "tenant-1".to_string(),
         portal: "web".to_string(),
         roles: roles.clone(),
@@ -905,6 +913,7 @@ fn test_build_time_token_size_within_budget() {
         user_type: "customer".to_string(),
         org_id: None,
         sx: SesameAuthzClaims {
+            org_roles: vec![],
             tenant: "tenant-1".to_string(),
             portal: "web".to_string(),
             roles,
