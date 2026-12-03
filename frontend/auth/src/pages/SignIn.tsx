@@ -32,6 +32,10 @@ export interface SignInProps {
   initialChallenge?: MfaChallenge;
   /** Heading override (the security page asks the user to sign in again). */
   title?: string;
+  /** The forgot-password page, carrying this sign-in request so its "Back to sign in" returns to it. */
+  forgotHref?: string;
+  /** Offered when the deployment opens sign-up: switch to creating an account in this same request. */
+  onSignUp?: () => void;
 }
 
 /**
@@ -191,6 +195,14 @@ export function SignIn(props: SignInProps) {
             Email me a sign-in link
           </Button>
         </div>
+        <Show when={props.onSignUp}>
+          <p class="mt-5 border-t border-gray-100 pt-4 text-center text-theme-sm text-gray-500 dark:border-gray-800">
+            New here?{' '}
+            <button type="button" class="font-medium text-brand-primary underline" onClick={() => props.onSignUp?.()}>
+              Create an account
+            </button>
+          </p>
+        </Show>
       </Show>
 
       <Show when={step() === 'password'}>
@@ -219,7 +231,7 @@ export function SignIn(props: SignInProps) {
         <Button variant="ghost" full class="mt-2" onClick={() => setStep('identify')}>
           Use another method
         </Button>
-        <a href={`/forgot-password?tenant=${props.tenantId}`} class="mt-3 block text-center text-theme-sm text-gray-500 underline hover:text-gray-700">
+        <a href={props.forgotHref ?? `/forgot-password?tenant=${encodeURIComponent(props.tenantId)}`} class="mt-3 block text-center text-theme-sm text-gray-500 underline hover:text-gray-700">
           Forgot your password?
         </a>
       </Show>

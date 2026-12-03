@@ -3,9 +3,10 @@ import { applyTenantTheme, runtimeConfig } from '@sesame/shared';
 import { SignIn } from './pages/SignIn';
 import { ResetPassword } from './pages/ResetPassword';
 import { Security } from './pages/Security';
+import { SignUp } from './pages/SignUp';
 import { AuthError, completeOidcAuthorize, isChallenge, mintSessionCode, verifyMagicLink } from './lib/api';
 import type { MfaChallenge, TokenResponse } from './lib/api';
-import { decide, fetchAuthorizeStatus } from './lib/oidcRequest';
+import { decide, fetchAuthorizeStatus, restartTarget } from './lib/oidcRequest';
 
 /**
  * Hosted auth surface shell (ADR-010 + OIDC authorize/complete).
@@ -49,11 +50,32 @@ export function App() {
   const isReset = path.includes('reset-password') || path.includes('forgot-password');
   const isSecurity = path.includes('account/security');
   const isOidc = requestId.length > 0;
+  // The request this page serves, carried by every link that leaves it and comes back (forgot password, "Back to sign
+  // in"): a link that drops it strands the user on "this sign-in link is incomplete".
+  const carried = new URLSearchParams();
+  if (requestId) carried.set('request_id', requestId);
+  if (tenantId) carried.set('tenant', tenantId);
+  if (params.get('client_id')) carried.set('client_id', clientId);
+  if (redirectUri) carried.set('redirect_uri', redirectUri);
+  if (state) carried.set('state', state);
+  const signInHref = `/authorize?${carried.toString()}`;
+  const forgotHref = `/forgot-password?${carried.toString()}`;
+  // A visit with no request at all (the host typed in, a bookmark): the tenant's application starts one and comes back.
+  const home = restartTarget(runtimeConfig().homeUrl);
+  const bareVisit =
+    !isOidc && !redirectUri && !isReset && !isSecurity && !path.includes('verify-magic') && !params.get('client_id');
+  const goHome = bareVisit && home ? home : null;
+  const signUpOpen = runtimeConfig().signUp === 'open';
+  const [screen, setScreen] = createSignal<'signin' | 'signup'>(
+    signUpOpen && params.get('screen') === 'signup' ? 'signup' : 'signin',
+  );
   // A magic link whose account has a second factor: the sign-in continues with its second step (ADR-008).
   const [magicChallenge, setMagicChallenge] = createSignal<MfaChallenge | undefined>();
 
-  const [status, setStatus] = createSignal<'ready' | 'verifying' | 'error'>(
-    !tenantId || (!isReset && !clientId)
+  const [status, setStatus] = createSignal<'ready' | 'verifying' | 'leaving' | 'error'>(
+    goHome
+      ? 'leaving'
+      : !tenantId || (!isReset && !clientId)
       ? 'error'
       : path.includes('verify-magic') && magicToken
         ? 'verifying'
@@ -99,6 +121,10 @@ export function App() {
 
   onMount(async () => {
     applyTenantTheme({ displayName: tenantId });
+    if (goHome) {
+      window.location.replace(goHome);
+      return;
+    }
 
     if (isOidc) {
       document.addEventListener('visibilitychange', onShown);
@@ -179,20 +205,35 @@ export function App() {
       <Show when={status() === 'ready' && isReset}>
         <ResetPassword
           tenantId={tenantId}
+          signInHref={signInHref}
           token={path.includes('reset-password') ? (magicToken ?? undefined) : undefined}
         />
       </Show>
       <Show when={status() === 'ready' && isSecurity}>
         <Security tenantId={tenantId} clientId={clientId} />
       </Show>
-      <Show when={status() === 'ready' && !isReset && !isSecurity}>
+      <Show when={status() === 'ready' && !isReset && !isSecurity && screen() === 'signin'}>
         <SignIn
           tenantId={tenantId}
           clientId={clientId}
           tenantName={tenantId}
           initialChallenge={magicChallenge()}
           onAuthenticated={(t) => void complete(t)}
+          forgotHref={forgotHref}
+          onSignUp={signUpOpen ? () => setScreen('signup') : undefined}
         />
+      </Show>
+      <Show when={status() === 'ready' && !isReset && !isSecurity && screen() === 'signup'}>
+        <SignUp
+          tenantId={tenantId}
+          clientId={clientId}
+          tenantName={tenantId}
+          onAuthenticated={(t) => void complete(t)}
+          onSignIn={() => setScreen('signin')}
+        />
+      </Show>
+      <Show when={status() === 'leaving'}>
+        <p class="text-theme-sm text-gray-600 dark:text-gray-300">Opening the application…</p>
       </Show>
       <Show when={status() === 'verifying'}>
         <p class="text-theme-sm text-gray-600 dark:text-gray-300">Signing you in…</p>
@@ -201,11 +242,7 @@ export function App() {
         <div class="max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-theme-lg dark:border-gray-700 dark:bg-gray-900">
           <p class="text-theme-sm text-error-600">{error()}</p>
           <a
-            href={
-              isOidc
-                ? `/authorize?request_id=${encodeURIComponent(requestId)}&tenant=${encodeURIComponent(tenantId)}&client_id=${encodeURIComponent(clientId)}`
-                : `/authorize?tenant=${tenantId}`
-            }
+            href={isOidc || clientId || !home ? signInHref : home}
             class="mt-4 inline-block text-theme-sm text-brand-primary underline"
           >
             Back to sign in

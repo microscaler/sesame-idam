@@ -15,6 +15,14 @@ export interface RuntimeConfig {
   defaultTenant?: string;
   /** Hosted sign-in: client when the request names none. */
   defaultClientId?: string;
+  /**
+   * Hosted sign-in: where a visit that carries no sign-in request goes (someone who typed the sign-in host, or
+   * followed a link that lost its request): the tenant's main application, which starts a proper request and comes
+   * back. An absolute https URL; unset, such a visit says the link is incomplete.
+   */
+  homeUrl?: string;
+  /** Hosted sign-in: `open` offers "Create an account" on the sign-in page (POST /auth/register). */
+  signUp?: string;
 }
 
 const KEYS: (keyof RuntimeConfig)[] = [
@@ -23,6 +31,8 @@ const KEYS: (keyof RuntimeConfig)[] = [
   'environment',
   'defaultTenant',
   'defaultClientId',
+  'homeUrl',
+  'signUp',
 ];
 
 let loaded: RuntimeConfig | undefined;

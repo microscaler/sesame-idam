@@ -17,7 +17,7 @@ import { AuthError, forgotPassword, resetPassword } from '../lib/api';
  *  - Success does not sign the user in — we send them to sign-in, which
  *    exercises the new password.
  */
-export function ResetPassword(props: { tenantId: string; token?: string }) {
+export function ResetPassword(props: { tenantId: string; token?: string; /** Back to the sign-in request this page came from. */ signInHref?: string }) {
   const [email, setEmail] = createSignal('');
   const [password, setPassword] = createSignal('');
   const [confirm, setConfirm] = createSignal('');
@@ -54,7 +54,7 @@ export function ResetPassword(props: { tenantId: string; token?: string }) {
           when={!done()}
           fallback={
             <Card title="Password updated" subtitle="You can now sign in with your new password.">
-              <a href={`/authorize?tenant=${props.tenantId}`}>
+              <a href={props.signInHref ?? `/authorize?tenant=${encodeURIComponent(props.tenantId)}`}>
                 <Button full>Go to sign in</Button>
               </a>
             </Card>
@@ -102,7 +102,7 @@ export function ResetPassword(props: { tenantId: string; token?: string }) {
           when={!sent()}
           fallback={
             <Card title="Check your email" subtitle="If an account exists, we've sent a reset link. It expires in 15 minutes.">
-              <a href={`/authorize?tenant=${props.tenantId}`}>
+              <a href={props.signInHref ?? `/authorize?tenant=${encodeURIComponent(props.tenantId)}`}>
                 <Button variant="secondary" full>
                   Back to sign in
                 </Button>
@@ -132,7 +132,7 @@ export function ResetPassword(props: { tenantId: string; token?: string }) {
                 Send reset link
               </Button>
             </form>
-            <a href={`/authorize?tenant=${props.tenantId}`}>
+            <a href={props.signInHref ?? `/authorize?tenant=${encodeURIComponent(props.tenantId)}`}>
               <Button variant="ghost" full class="mt-2">
                 Back to sign in
               </Button>

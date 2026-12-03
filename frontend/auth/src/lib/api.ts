@@ -121,6 +121,17 @@ export const login = (
     client_id: clientId,
   });
 
+/**
+ * Create an account (email + password) for the request's client, which names the tenant. Answers tokens at once
+ * (201); `email_in_use` / `weak_password` / `invalid_client` as AuthError codes.
+ */
+export const register = (
+  tenantId: string,
+  clientId: string,
+  account: { email: string; password: string; first_name?: string | null; last_name?: string | null },
+) =>
+  post<TokenResponse>('/auth/register', tenantId, { ...account, client_id: clientId });
+
 /** Request an email OTP. Always "succeeds" — advance the UI regardless. */
 export const sendEmailOtp = (tenantId: string, email: string) =>
   post<{ success: boolean; message: string }>('/auth/login/email-otp', tenantId, { email });
