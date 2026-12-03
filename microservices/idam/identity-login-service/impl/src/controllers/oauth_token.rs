@@ -181,15 +181,39 @@ fn exchange_code(request: &Request, binding: &ClientBinding) -> HttpJson<serde_j
     };
 
     let scope = code.scopes.join(" ");
+    // The same roles and organisation every other sign-in issues (services::login_success::issue_session): the
+    // tenant roles from authz-core, and the user's active organisation (the earliest active membership; the
+    // application switches with set_active_organization). Until 3 Dec 2026 a code exchange issued neither, so a desk
+    // member signed in through an application's OIDC flow arrived without their desk, and a role granted to them
+    // never reached the application.
+    let authz = crate::services::authz_client::fetch_effective_authz(
+        &code.user_id,
+        &code.tenant_id,
+        &code.application_id,
+    )
+    .unwrap_or_else(|error| {
+        tracing::warn!(%error, "oauth_token: authz enrichment failed - issuing without roles");
+        crate::services::authz_client::EffectiveAuthz {
+            roles: vec![],
+            permissions: vec![],
+        }
+    });
+    let org = crate::services::org_context::resolve_active_org_id(
+        sesame_idam_database::db(),
+        &code.user_id,
+        &code.tenant_id,
+        None,
+    )
+    .map(|id| id.to_string());
     let tokens = match issue_tokens_for_client(
         &code.user_id,
         &code.tenant_id,
         &code.application_id,
         &code.client_id,
-        vec![],
-        vec![],
+        authz.roles,
+        authz.permissions,
         "user",
-        None,
+        org.as_deref(),
         &scope,
         code.authn.as_ref(),
     ) {
