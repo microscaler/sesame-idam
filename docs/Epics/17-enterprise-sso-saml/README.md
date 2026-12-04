@@ -1,6 +1,9 @@
 # Epic 17: Enterprise SSO — SAML and verified organisation domains
 
 > **Status:** In progress (17.1 done 2026-10-10, 17.2 service done, 17.3 and 17.4 done 2026-10-11)
+> **Audit 2026-12-04:** 17.2 (`dns-probe`) and 17.6 (`saml-verifier`, relocked to the current BRRTRouter and built in
+> CI) are built but **not deployed** (no pp manifests); 17.5 and 17.7–17.18 not started; organisation OIDC (track G)
+> added. See [the audit](../../audit/passkeys-mfa-google-signin-2026-12-04.md).
 > **Program:** Enterprise identity
 > **Decisions:** [ADR-014](../../ADR-014-saml-signature-verification.md) (samael and libxmlsec1, isolated verifier),
 > [ADR-007](../../ADR-007-tenant-domain-verification.md) as amended 2026-10-10 (organisation domains) and 2026-10-11
@@ -67,8 +70,20 @@ admin configures all of it without help from the platform.
 | [17.16](stories/story-17.16.md) | `sesame-idam-client` contract | E. Surfaces | 17.13 | S |
 | [17.17](stories/story-17.17.md) | Deployment: verifier, probe, job, secrets, policies | F. Delivery | 17.5, 17.6 | M |
 | [17.18](stories/story-17.18.md) | Live acceptance and security evidence | F. Delivery | all | L |
+| [17.19](stories/story-17.19.md) | Hosted social sign-in that resumes the authorization request (Google, Microsoft) | G. OIDC & social | 10.22 | M |
+| [17.20](stories/story-17.20.md) | Organisation SSO connection model and org-scoped admin API (OIDC first; replaces the `oidc-metadata` stub) | G. OIDC & social | 17.3, 10.22 | M |
+| [17.21](stories/story-17.21.md) | OIDC connection sign-in: discovery, JWKS, ID token, linking and JIT through VERIFIED domains | G. OIDC & social | 17.5, 17.19, 17.20 | L |
+| [17.22](stories/story-17.22.md) | Identifier-first SSO discovery on the hosted page; `require_for_domain` with owner break-glass | G. OIDC & social | 17.21 (shared with 17.15) | M |
+| [17.23](stories/story-17.23.md) | Connection test, enable/disable, setup details; tenant console and relying-party (PriceWhisperer) admin | G. OIDC & social | 17.20, 17.21 | M |
+| [17.24](stories/story-17.24.md) | Live acceptance: Google Workspace and Entra ID organisations in pp | G. OIDC & social | 17.17, 17.23 | M |
 
 Tracks A and B have no dependency on each other and can proceed in parallel.
+
+Track G (added 2026-12-04, from [DESIGN-org-sso.md](../../DESIGN-org-sso.md) and the
+[2026-12-04 audit](../../audit/passkeys-mfa-google-signin-2026-12-04.md)) delivers organisation sign-in over **OIDC first** — Google Workspace and Entra
+ID — on one connection model that SAML (tracks C–E) then lands into, plus hosted Google/Microsoft sign-in for a tenant's
+individual users. 17.19 is the hosted resume path both need; it is the quickest route to "Sign in with Google" for
+PriceWhisperer.
 
 ```
 A  17.1 ─► 17.2 ─┐
@@ -77,6 +92,8 @@ B  17.6 ─► 17.7                                                 │
 C          17.3 ─► 17.8 ─► 17.9 (needs 17.6)                    ├► 17.17 ─► 17.18
 D                  17.8 ─► 17.10 ─► 17.11 ─► 17.12 ─► 17.13 ─► 17.14
 E                              17.4 + 17.14 ─► 17.15;  17.13 ─► 17.16
+G  10.22 ─► 17.19 ─┐
+   17.3 + 10.22 ─► 17.20 ─┴► 17.21 (needs 17.5) ─► 17.22, 17.23 ─► 17.24 (needs 17.17)
 ```
 
 ## Required design decisions (settled)

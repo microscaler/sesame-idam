@@ -44,6 +44,11 @@ Tenant registry, platform-admin minting, self-service provisioning (store → St
 | 10.14 | `tenant_subscriptions` entity | P2 |
 | 10.15 | BDD provision → register | P2 |
 | 10.16–10.21 | Store, KYC, billing | P3 |
+| [10.22](./stories/story-10.22.md) | Tenant self-service social sign-in providers; client secrets in envelope custody (Task 33, ADR-011) | **Next** — blocks Google sign-in and Epic 17 track G |
+
+Audit 2026-12-04 ([passkeys, second factors and Google sign-in](../../audit/passkeys-mfa-google-signin-2026-12-04.md)): 10.4 and 10.5 work but are operator-only and
+read client secrets from env vars, so no tenant can configure its own Google app and PriceWhisperer has none in pp.
+10.22 is the fix and comes before any Google sign-in work.
 
 See [design doc §18](../../design-saas-of-saas-multi-tenancy.md#18-story-backlog-epic-ready).
 

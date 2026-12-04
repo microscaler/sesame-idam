@@ -8,6 +8,15 @@
 
 Story 6.3
 
+## Status (audit 2026-12-04)
+
+Partly superseded by [ADR-008](../../../ADR-008-authentication-assurance-passkey-first-mfa.md), implemented October
+2026: tokens carry honest `amr`, `acr` and `auth_time` (not `sx.mfa_verified`), refresh preserves the original
+ceremony, and factor management already demands a recent, second-factor sign-in (`/auth/mfa/manage`). **Still open**:
+`acr_values` and `max_age` at `/oauth/authorize` answered with a stronger ceremony (RFC 9470), and resource-side
+enforcement (BRRTRouter `DESIGN-route-auth-assurance.md`, PROPOSED). First consumer: PriceWhisperer live-broker orders
+and broker-credential changes. See the [audit](../../../audit/passkeys-mfa-google-signin-2026-12-04.md).
+
 ## Summary
 
 Implement step-up MFA as a prerequisite for certain delegated actions. When an actor attempts a high-consequence action (admin, org configuration, user impersonation), require additional MFA verification before the action is allowed. This ensures that delegation does not bypass MFA requirements.
