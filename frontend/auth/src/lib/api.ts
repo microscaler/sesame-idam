@@ -94,6 +94,7 @@ async function post<T>(
     throw new AuthError(
       String(json.error ?? 'request_failed'),
       String(json.error_description ?? 'Something went wrong'),
+      json,
     );
   }
   return json as T;
@@ -103,6 +104,8 @@ export class AuthError extends Error {
   constructor(
     public code: string,
     message: string,
+    /** The whole error body (e.g. the `link_token` of a social sign-in that met an existing account). */
+    public data: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -330,3 +333,52 @@ export const socialCallback = (tenantId: string, provider: string, code: string,
     state,
     redirect_uri: redirectUri,
   });
+
+// ---- Moving password accounts onto Google (social_link.rs) ----
+
+async function bearerJson<T>(method: 'GET' | 'POST', path: string, tenantId: string, accessToken: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers: {
+      'X-Tenant-ID': tenantId,
+      Authorization: `Bearer ${accessToken}`,
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+    credentials: 'include',
+  });
+  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) {
+    throw new AuthError(String(json.error ?? 'request_failed'), String(json.error_description ?? 'Something went wrong'), json);
+  }
+  return json as T;
+}
+
+/** Offer "Use Google next time"? (Gmail or Google Workspace, not connected, not dismissed.) */
+export const socialSuggest = (tenantId: string, accessToken: string) =>
+  bearerJson<{ provider: string | null; reason: 'gmail' | 'workspace' | null }>('GET', '/auth/social/suggest', tenantId, accessToken);
+export const socialSuggestDismiss = (tenantId: string, accessToken: string) =>
+  bearerJson<{ dismissed: boolean }>('POST', '/auth/social/suggest/dismiss', tenantId, accessToken);
+/** Start connecting the provider to the signed-in account (the callback links it only if the address matches). */
+export const socialConnect = (tenantId: string, accessToken: string, provider: string, clientId: string, redirectUri: string) =>
+  bearerJson<{ authorize_url: string; state: string }>('POST', `/auth/social/${encodeURIComponent(provider)}/connect`, tenantId, accessToken, {
+    client_id: clientId,
+    redirect_uri: redirectUri,
+  });
+/** Redeem the ticket a social sign-in left for this (now signed-in) account. */
+export const socialLink = (tenantId: string, accessToken: string, linkToken: string) =>
+  bearerJson<{ provider: string }>('POST', '/auth/social/link', tenantId, accessToken, { link_token: linkToken });
+/** Stop using a password (a connected provider is required). */
+export const passwordRemove = (tenantId: string, accessToken: string) =>
+  bearerJson<{ removed: boolean }>('POST', '/auth/password/remove', tenantId, accessToken);
+
+/** The `amr` of an access token (how this sign-in was made), read without verifying: display decisions only. */
+export function tokenMethods(accessToken: string): string[] {
+  try {
+    const payload = accessToken.split('.')[1] ?? '';
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(payload.length / 4) * 4, '=')));
+    return Array.isArray(json.amr) ? json.amr.map(String) : [];
+  } catch {
+    return [];
+  }
+}

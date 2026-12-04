@@ -29,6 +29,7 @@ pub fn handle(_req: TypedHandlerRequest<Request>) -> HttpJson<Response> {
         error: "validation_error".to_string(),
         error_description: Some("example".to_string()),
         hint: Some("example".to_string()),
+        link_token: Some("example".to_string()),
         retry_after: Some(42),
     })
 }

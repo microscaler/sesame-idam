@@ -9,11 +9,18 @@ import {
   completeOidcAuthorize,
   isChallenge,
   mintSessionCode,
+  passwordRemove,
   socialCallback,
+  socialConnect,
+  socialLink,
   socialProviders,
+  socialSuggest,
+  socialSuggestDismiss,
+  tokenMethods,
   verifyMagicLink,
 } from './lib/api';
-import { callbackUrl, socialFailure, takePending } from './lib/social';
+import { callbackUrl, PROVIDER_LABEL, savePending, socialFailure, takePending } from './lib/social';
+import { Button, Card } from '@sesame/shared';
 import type { MfaChallenge, TokenResponse } from './lib/api';
 import { decide, fetchAuthorizeStatus, restartTarget } from './lib/oidcRequest';
 
@@ -89,6 +96,15 @@ export function App() {
   const [magicChallenge, setMagicChallenge] = createSignal<MfaChallenge | undefined>();
 
   const [socialError, setSocialError] = createSignal('');
+  // Moving password accounts onto Google (social_link.rs): a ticket from a Google sign-in that met this account, the
+  // offer after a password sign-in, and the "connected" step that offers to drop the password.
+  let linkToken: string | null = null;
+  type Interstitial =
+    | { kind: 'offer'; provider: string; reason: string | null; tokens: TokenResponse }
+    | { kind: 'connected'; provider: string; tokens: TokenResponse };
+  const [interstitial, setInterstitial] = createSignal<Interstitial | null>(null);
+  const [interstitialBusy, setInterstitialBusy] = createSignal(false);
+  const [interstitialError, setInterstitialError] = createSignal('');
   const [providers] = createResource(
     () => (clientId && !isReset && !isSecurity ? clientId : false),
     (id) => socialProviders(id),
@@ -193,7 +209,12 @@ export function App() {
         }
         void complete(result);
       } catch (e) {
-        setSocialError(socialFailure(e instanceof AuthError ? e.code : 'request_failed', provider));
+        const code = e instanceof AuthError ? e.code : 'request_failed';
+        // the address has an account already: sign in to it once here, then the ticket connects the provider
+        if (code === 'account_exists_link_required' && e instanceof AuthError && typeof e.data.link_token === 'string') {
+          linkToken = e.data.link_token;
+        }
+        setSocialError(socialFailure(code, provider));
         setStatus('ready');
       }
       return;
@@ -215,7 +236,84 @@ export function App() {
     }
   });
 
+  /**
+   * After a sign-in, before handing off to the application (social_link.rs): redeem a waiting ticket, show "connected"
+   * after a connect round trip, or offer Google to a password sign-in of a Gmail or Workspace address. Anything that
+   * fails here is skipped: it never stands between the user and the application.
+   */
   const complete = async (tokens: TokenResponse) => {
+    if (linkToken) {
+      const ticket = linkToken;
+      linkToken = null;
+      try {
+        const { provider } = await socialLink(tenantId, tokens.access_token, ticket);
+        setInterstitial({ kind: 'connected', provider, tokens });
+        setStatus('ready');
+        return;
+      } catch {
+        /* expired or already used: carry on */
+      }
+    }
+    if (pendingSocial?.mode === 'connect' && !connectShown) {
+      connectShown = true;
+      setInterstitial({ kind: 'connected', provider: pendingSocial.provider, tokens });
+      setStatus('ready');
+      return;
+    }
+    if (!isSecurity && tokenMethods(tokens.access_token).includes('pwd')) {
+      const offer = await socialSuggest(tenantId, tokens.access_token).catch(() => null);
+      if (offer?.provider) {
+        setInterstitial({ kind: 'offer', provider: offer.provider, reason: offer.reason, tokens });
+        setStatus('ready');
+        return;
+      }
+    }
+    await handoff(tokens);
+  };
+  let connectShown = false;
+
+  const connectProvider = async (provider: string, tokens: TokenResponse) => {
+    setInterstitialBusy(true);
+    setInterstitialError('');
+    try {
+      const { authorize_url, state: st } = await socialConnect(tenantId, tokens.access_token, provider, clientId, callbackUrl());
+      savePending({
+        provider,
+        state: st,
+        returnTo: (resumed ? resumed.pathname + resumed.search : window.location.pathname + window.location.search),
+        startedAt: Date.now(),
+        mode: 'connect',
+      });
+      window.location.assign(authorize_url);
+    } catch (e) {
+      setInterstitialError(e instanceof AuthError ? socialFailure(e.code, provider) : 'Could not start. Continue for now.');
+      setInterstitialBusy(false);
+    }
+  };
+  const notNow = async (tokens: TokenResponse) => {
+    setInterstitialBusy(true);
+    await socialSuggestDismiss(tenantId, tokens.access_token).catch(() => undefined);
+    setInterstitial(null);
+    await handoff(tokens);
+  };
+  const dropPassword = async (tokens: TokenResponse) => {
+    setInterstitialBusy(true);
+    setInterstitialError('');
+    try {
+      await passwordRemove(tenantId, tokens.access_token);
+      setInterstitial(null);
+      await handoff(tokens);
+    } catch (e) {
+      setInterstitialError(e instanceof AuthError ? e.message : 'Your password could not be removed. You can do it later.');
+      setInterstitialBusy(false);
+    }
+  };
+  const keepPassword = async (tokens: TokenResponse) => {
+    setInterstitial(null);
+    await handoff(tokens);
+  };
+
+  const handoff = async (tokens: TokenResponse) => {
     try {
       if (isOidc) {
         const { redirect } = await completeOidcAuthorize(
@@ -273,7 +371,49 @@ export function App() {
       <Show when={status() === 'ready' && isSecurity}>
         <Security tenantId={tenantId} clientId={clientId} />
       </Show>
-      <Show when={status() === 'ready' && !isReset && !isSecurity && screen() === 'signin'}>
+      <Show when={interstitial()}>
+        {(i) => (
+          <Card
+            title={
+              i().kind === 'offer'
+                ? `Sign in with ${PROVIDER_LABEL[i().provider] ?? i().provider} next time?`
+                : `${PROVIDER_LABEL[i().provider] ?? i().provider} is connected`
+            }
+            subtitle={
+              i().kind === 'offer'
+                ? `Your email is ${(i() as { reason: string | null }).reason === 'workspace' ? 'a Google Workspace address' : 'a Gmail address'}. Connect it and you sign in with one click, without a password to remember.`
+                : `You can now sign in with ${PROVIDER_LABEL[i().provider] ?? i().provider}. You no longer need a password: "Forgot your password?" can always set one again.`
+            }
+          >
+            <Show when={interstitialError()}>
+              <div class="mb-4 rounded-lg bg-error-50 px-4 py-3 text-theme-sm text-error-700" role="alert">{interstitialError()}</div>
+            </Show>
+            <Show
+              when={i().kind === 'offer'}
+              fallback={
+                <div class="flex flex-col gap-2">
+                  <Button full loading={interstitialBusy()} onClick={() => void dropPassword(i().tokens)}>
+                    Stop using a password
+                  </Button>
+                  <Button variant="ghost" full disabled={interstitialBusy()} onClick={() => void keepPassword(i().tokens)}>
+                    Keep my password too
+                  </Button>
+                </div>
+              }
+            >
+              <div class="flex flex-col gap-2">
+                <Button full loading={interstitialBusy()} onClick={() => void connectProvider(i().provider, i().tokens)}>
+                  Connect {PROVIDER_LABEL[i().provider] ?? i().provider}
+                </Button>
+                <Button variant="ghost" full disabled={interstitialBusy()} onClick={() => void notNow(i().tokens)}>
+                  Not now
+                </Button>
+              </div>
+            </Show>
+          </Card>
+        )}
+      </Show>
+      <Show when={status() === 'ready' && !interstitial() && !isReset && !isSecurity && screen() === 'signin'}>
         <SignIn
           tenantId={tenantId}
           clientId={clientId}
@@ -287,7 +427,7 @@ export function App() {
           onSignUp={signUpOpen ? () => setScreen('signup') : undefined}
         />
       </Show>
-      <Show when={status() === 'ready' && !isReset && !isSecurity && screen() === 'signup'}>
+      <Show when={status() === 'ready' && !interstitial() && !isReset && !isSecurity && screen() === 'signup'}>
         <SignUp
           tenantId={tenantId}
           clientId={clientId}

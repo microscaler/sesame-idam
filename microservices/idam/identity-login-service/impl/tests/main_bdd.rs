@@ -28,6 +28,7 @@ pub mod bdd {
     pub mod signup_validate;
     pub mod smoke;
     pub mod sms_magic_link;
+    pub mod social_link_flow;
     pub mod social_login_flow;
     pub mod tenant_claims;
     pub mod tenant_consumer_live_contract;

@@ -17,6 +17,10 @@ pub struct OAuthState {
     pub client_id: Option<String>,
     pub provider: String,
     pub redirect_uri: String,
+    /// Set when a signed-in account started the round trip to connect this provider to itself (social_link.rs): the
+    /// callback links the provider account to this user, and only when the provider's address is theirs.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub link_user_id: Option<uuid::Uuid>,
 }
 
 /// A Redis connection from the process-wide pool (`sesame_common::redis_pool`): reused, not opened per call.

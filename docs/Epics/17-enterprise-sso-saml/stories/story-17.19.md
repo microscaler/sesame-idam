@@ -24,8 +24,14 @@ The hosted sign-in page offers "Continue with Google" (and Microsoft) when the c
 - [x] Sesame's callback URL is the only redirect URI the provider sees; `state` is single-use (Redis, server side) and
   bound to the tab that started it (sessionStorage), 10-minute expiry.
 - [x] Google: `email_verified` required; the account is found by the provider's stable subject (`social_accounts`), never by email alone after first link.
-- [ ] (first cut: refused with 409 `account_exists_link_required` and a message to sign in another way; linking from the
-  security page is the follow-up) Linking policy: an existing password account with the same verified email is linked only after the user also proves the existing account (password, passkey or emailed code) — written into ADR-008's recovery section; a new email creates an account when the client's sign-up policy is open.
+- [x] Linking (4 Dec 2026, `services/social_link.rs`): a Google sign-in that meets an existing account with the same
+  address answers 409 with a single-use ticket; the hosted page asks the user to sign in once another way and redeems
+  it (`POST /auth/social/link`, only that account). Password accounts on Gmail or a Google Workspace domain (MX at
+  Google) are offered "Sign in with Google next time?" after a password sign-in (`GET /auth/social/suggest`, "Not
+  now" holds it back 30 days); connecting runs the provider round trip bound to the signed-in account and links only
+  when Google's verified address is the account's. After connecting, "Stop using a password"
+  (`POST /auth/password/remove`, recent sign-in, a connected provider required) makes the password unusable; the
+  reset email can set one again. Both changes are audited and emailed.
 - [x] An account with a passkey or authenticator app, or in an organisation that requires one, completes the second step before any code is issued.
 - [x] The relying party receives a code; no token appears in any URL or page (ADR-014 conformance).
 - [ ] pp: a PriceWhisperer test user signs in to the trader app with Google end to end.

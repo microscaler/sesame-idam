@@ -16,6 +16,10 @@ pub enum Event {
     FactorRemoved,
     RecoveryCodesGenerated,
     RecoveryCodeUsed,
+    /// A Google (or Microsoft) account was connected for signing in (social_link.rs).
+    SocialConnected,
+    /// The account stopped using a password (it signs in with its connected provider).
+    PasswordRemoved,
 }
 
 impl Event {
@@ -27,6 +31,8 @@ impl Event {
             Self::FactorRemoved => "mfa_factor_removed",
             Self::RecoveryCodesGenerated => "mfa_recovery_codes_generated",
             Self::RecoveryCodeUsed => "mfa_recovery_code_used",
+            Self::SocialConnected => "social_connected",
+            Self::PasswordRemoved => "password_removed",
         }
     }
 
@@ -37,6 +43,10 @@ impl Event {
             Self::FactorRemoved => "Security alert: a sign-in method was removed from your account",
             Self::RecoveryCodesGenerated => "Security alert: new recovery codes were generated",
             Self::RecoveryCodeUsed => "Security alert: a recovery code was used to sign in",
+            Self::SocialConnected => {
+                "Security alert: a new way to sign in was connected to your account"
+            }
+            Self::PasswordRemoved => "Security alert: your account no longer uses a password",
         }
     }
 
@@ -48,6 +58,11 @@ impl Event {
             Self::RecoveryCodesGenerated => {
                 "A new set of recovery codes was generated. Your previous codes no longer work.".to_string()
             }
+            Self::SocialConnected => format!("Your {detail} account was connected: you can now sign in with it."),
+            Self::PasswordRemoved => format!(
+                "Your account stopped using a password: you sign in with {detail}. If you ever need a password again, use \
+                 \"Forgot your password?\" on the sign-in page."
+            ),
             Self::RecoveryCodeUsed => format!(
                 "Someone signed in to your account with one of your recovery codes ({detail} left). If you lost your \
                  authenticator, add a new one and generate new recovery codes."

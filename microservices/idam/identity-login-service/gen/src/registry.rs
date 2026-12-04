@@ -150,6 +150,12 @@ pub unsafe fn register_all(dispatcher: &mut Dispatcher) {
     );
 
     dispatcher.register_typed_with_stack_size(
+        "password_remove",
+        crate::controllers::password_remove::PasswordRemoveController,
+        16384,
+    );
+
+    dispatcher.register_typed_with_stack_size(
         "auth_reset_password",
         crate::controllers::auth_reset_password::AuthResetPasswordController,
         20480,
@@ -174,14 +180,38 @@ pub unsafe fn register_all(dispatcher: &mut Dispatcher) {
     );
 
     dispatcher.register_typed_with_stack_size(
+        "social_link",
+        crate::controllers::social_link::SocialLinkController,
+        16384,
+    );
+
+    dispatcher.register_typed_with_stack_size(
         "social_providers",
         crate::controllers::social_providers::SocialProvidersController,
         20480,
     );
 
     dispatcher.register_typed_with_stack_size(
+        "social_suggest",
+        crate::controllers::social_suggest::SocialSuggestController,
+        16384,
+    );
+
+    dispatcher.register_typed_with_stack_size(
+        "social_suggest_dismiss",
+        crate::controllers::social_suggest_dismiss::SocialSuggestDismissController,
+        16384,
+    );
+
+    dispatcher.register_typed_with_stack_size(
         "social_callback",
         crate::controllers::social_callback::SocialCallbackController,
+        20480,
+    );
+
+    dispatcher.register_typed_with_stack_size(
+        "social_connect",
+        crate::controllers::social_connect::SocialConnectController,
         20480,
     );
 
@@ -586,6 +616,14 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
                 );
                 dispatcher.add_route(route.clone(), tx);
             }
+            "password_remove" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::password_remove::PasswordRemoveController,
+                    16384,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
             "auth_reset_password" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::auth_reset_password::AuthResetPasswordController,
@@ -618,6 +656,14 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
                 );
                 dispatcher.add_route(route.clone(), tx);
             }
+            "social_link" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::social_link::SocialLinkController,
+                    16384,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
             "social_providers" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::social_providers::SocialProvidersController,
@@ -626,9 +672,33 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
                 );
                 dispatcher.add_route(route.clone(), tx);
             }
+            "social_suggest" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::social_suggest::SocialSuggestController,
+                    16384,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
+            "social_suggest_dismiss" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::social_suggest_dismiss::SocialSuggestDismissController,
+                    16384,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
             "social_callback" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::social_callback::SocialCallbackController,
+                    20480,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
+            "social_connect" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::social_connect::SocialConnectController,
                     20480,
                     Some(route.handler_name.as_ref()),
                 );

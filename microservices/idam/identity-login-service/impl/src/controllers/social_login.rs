@@ -97,6 +97,7 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> SocialLoginOutcome {
         client_id: Some(binding.client_id.clone()),
         provider: provider.as_str().to_string(),
         redirect_uri: redirect_uri.to_string(),
+        link_user_id: None,
     };
 
     let state = match store_oauth_state(&state_payload) {

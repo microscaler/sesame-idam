@@ -362,6 +362,9 @@ pub struct ErrorResponse {
     pub hint: Option<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub link_token: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub retry_after: Option<i32>,
 }
 
@@ -812,6 +815,9 @@ pub struct OauthAuthorizeResponse {
     pub hint: Option<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub link_token: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub retry_after: Option<i32>,
 }
 
@@ -1220,6 +1226,12 @@ pub struct PasskeyVerifyResponse {
     pub token_version: Option<i32>,
 
     pub user_id: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct PasswordRemoveResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub removed: Option<bool>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]
@@ -1839,6 +1851,35 @@ pub struct SocialCallbackResponse {
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialConnectRequest {
+    pub client_id: String,
+
+    pub redirect_uri: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialConnectResponse {
+    pub authorize_url: String,
+
+    pub state: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialLinkRequest {
+    pub link_token: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialLinkResponse {
+    pub provider: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialLinked {
+    pub provider: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct SocialLoginResponse {
     pub access_token: String,
 
@@ -1866,6 +1907,30 @@ pub struct SocialLoginStart {
 #[derive(Debug, Serialize, Deserialize, Default)]
 pub struct SocialProvidersResponse {
     pub providers: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialSuggestDismissResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dismissed: Option<bool>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialSuggestResponse {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialSuggestion {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]

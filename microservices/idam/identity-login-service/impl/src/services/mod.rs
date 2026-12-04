@@ -20,6 +20,7 @@ pub mod platform_auth;
 pub mod sms;
 pub mod sms_sender;
 pub mod social_credential_service;
+pub mod social_link;
 pub mod tenant_admin;
 pub mod tenant_assurance;
 pub mod tenant_gate;

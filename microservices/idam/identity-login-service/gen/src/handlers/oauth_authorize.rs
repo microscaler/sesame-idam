@@ -50,6 +50,10 @@ pub struct Response {
     pub hint: Option<String>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "link_token")]
+    pub link_token: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(rename = "retry_after")]
     pub retry_after: Option<i32>,
 }

@@ -42,6 +42,26 @@ impl SocialCredentialService {
         Ok(None)
     }
 
+    /// The providers connected to a user (`google`, `microsoft`).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`LifeError`] on query failure.
+    pub fn linked_providers<E: LifeExecutor>(
+        user_id: Uuid,
+        exec: &E,
+    ) -> Result<Vec<String>, LifeError> {
+        let mut out: Vec<String> = ScEntity::find()
+            .filter(ScColumn::UserId.eq(user_id))
+            .all(exec)?
+            .into_iter()
+            .map(|c| c.provider)
+            .collect();
+        out.sort();
+        out.dedup();
+        Ok(out)
+    }
+
     /// Link a provider account to a user (idempotent insert).
     ///
     /// # Errors

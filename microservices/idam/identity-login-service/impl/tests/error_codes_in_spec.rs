@@ -28,6 +28,18 @@ const SOURCES: &[(&str, &str)] = &[
         "tenant_oauth_set.rs",
         include_str!("../src/controllers/tenant_oauth_set.rs"),
     ),
+    (
+        "social_connect.rs",
+        include_str!("../src/controllers/social_connect.rs"),
+    ),
+    (
+        "social_link.rs",
+        include_str!("../src/controllers/social_link.rs"),
+    ),
+    (
+        "password_remove.rs",
+        include_str!("../src/controllers/password_remove.rs"),
+    ),
 ];
 
 fn enum_codes() -> BTreeSet<String> {
@@ -65,6 +77,10 @@ fn codes_in(src: &str) -> BTreeSet<String> {
         "invalid_client_secret",
         "client_secret_required",
         "invalid_redirect_uri",
+        "link_email_mismatch",
+        "provider_account_in_use",
+        "no_linked_provider",
+        "account_not_active",
     ] {
         if src.contains(&format!("\"{code}\"")) {
             out.insert(code.to_string());

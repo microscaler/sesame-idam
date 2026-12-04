@@ -102,20 +102,55 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> HttpJson<serde_json::Value> 
     let profile_email = profile.email.clone();
     let provider_str = provider.as_str().to_string();
 
-    let user = match sesame_idam_database::with_pre_auth_tenant(tenant_id, |exec| {
-        resolve_oauth_user(
-            exec,
-            tenant_id,
-            &provider_str,
-            &provider_user_id,
-            &profile_email,
-        )
-    }) {
-        Ok(Ok(user)) => user,
-        Ok(Err(code)) => return oauth_error(oauth_user_error_status(code), code),
-        Err(e) => {
-            tracing::error!(error = %e, "social_callback: user resolution failed");
-            return oauth_error(500, "internal_error");
+    // social_link.rs: a signed-in account started this round trip to connect the provider to itself.
+    let user = if let Some(link_user_id) = stored.link_user_id {
+        match sesame_idam_database::with_pre_auth_tenant(tenant_id, |exec| {
+            connect_to_account(
+                exec,
+                tenant_id,
+                link_user_id,
+                &provider_str,
+                &provider_user_id,
+                &profile_email,
+            )
+        }) {
+            Ok(Ok(user)) => {
+                crate::services::mfa::notify::announce(
+                    tenant_id,
+                    &user.id,
+                    &user.email,
+                    crate::services::mfa::notify::Event::SocialConnected,
+                    &crate::controllers::social_link::label(&provider_str),
+                );
+                user
+            }
+            Ok(Err(code)) => return oauth_error(409, code),
+            Err(e) => {
+                tracing::error!(error = %e, "social_callback: connect failed");
+                return oauth_error(500, "internal_error");
+            }
+        }
+    } else {
+        match sesame_idam_database::with_pre_auth_tenant(tenant_id, |exec| {
+            resolve_oauth_user(
+                exec,
+                tenant_id,
+                &provider_str,
+                &provider_user_id,
+                &profile_email,
+            )
+        }) {
+            Ok(Ok(user)) => user,
+            // The address belongs to an existing account: hand the browser a ticket that account can redeem once it
+            // has signed in another way (POST /auth/social/link), instead of a dead end.
+            Ok(Err("account_exists_link_required")) => {
+                return link_required(tenant_id, &provider_str, &provider_user_id, &profile_email);
+            }
+            Ok(Err(code)) => return oauth_error(oauth_user_error_status(code), code),
+            Err(e) => {
+                tracing::error!(error = %e, "social_callback: user resolution failed");
+                return oauth_error(500, "internal_error");
+            }
         }
     };
 
@@ -287,4 +322,63 @@ fn emit_social_login_audit(tenant_id: &str, user_id: Option<&str>, provider: &st
         Ok(entry) => EMITTER.emit(entry),
         Err(e) => tracing::warn!(error = %e, provider, "social_callback: audit entry build failed"),
     }
+}
+
+/// Connect the provider account to the signed-in account that started the round trip: only when the provider's
+/// verified address is the account's, and the provider account is not connected to someone else.
+fn connect_to_account<E: lifeguard::LifeExecutor>(
+    exec: &E,
+    tenant_id: &str,
+    user_id: uuid::Uuid,
+    provider: &str,
+    provider_user_id: &str,
+    profile_email: &str,
+) -> Result<Result<UserModel, &'static str>, lifeguard::LifeError> {
+    let Some(user) = UserService::find_by_tenant_and_id(tenant_id, user_id, exec)? else {
+        return Ok(Err("account_not_active"));
+    };
+    if !user.email.trim().eq_ignore_ascii_case(profile_email.trim()) {
+        return Ok(Err("link_email_mismatch"));
+    }
+    if let Some(other) =
+        SocialCredentialService::find_user_by_provider(tenant_id, provider, provider_user_id, exec)?
+    {
+        if other.id != user.id {
+            return Ok(Err("provider_account_in_use"));
+        }
+    }
+    SocialCredentialService::link_provider(user.id, provider, provider_user_id, exec)?;
+    Ok(Ok(user))
+}
+
+/// 409 with a single-use ticket for the existing account with this address (social_link.rs).
+fn link_required(
+    tenant_id: &str,
+    provider: &str,
+    provider_user_id: &str,
+    email: &str,
+) -> HttpJson<serde_json::Value> {
+    let existing = sesame_idam_database::with_pre_auth_tenant(tenant_id, |exec| {
+        UserService::find_by_tenant_and_email(tenant_id, email, exec)
+    });
+    let ticket = match existing {
+        Ok(Some(user)) => {
+            crate::services::social_link::create_ticket(&crate::services::social_link::LinkTicket {
+                tenant_id: tenant_id.to_string(),
+                user_id: user.id,
+                provider: provider.to_string(),
+                provider_user_id: provider_user_id.to_string(),
+            })
+            .ok()
+        }
+        _ => None,
+    };
+    let mut body = serde_json::json!({
+        "error": "account_exists_link_required",
+        "error_description": "An account with this email already exists",
+    });
+    if let Some(t) = ticket {
+        body["link_token"] = serde_json::Value::String(t);
+    }
+    HttpJson::new(409, body)
 }

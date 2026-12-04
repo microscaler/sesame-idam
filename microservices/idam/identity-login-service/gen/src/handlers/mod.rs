@@ -49,6 +49,8 @@ pub mod passkey_verify;
 
 pub mod auth_forgot_password;
 
+pub mod password_remove;
+
 pub mod auth_reset_password;
 
 pub mod auth_register;
@@ -57,9 +59,17 @@ pub mod auth_session_code;
 
 pub mod signup_validate;
 
+pub mod social_link;
+
 pub mod social_providers;
 
+pub mod social_suggest;
+
+pub mod social_suggest_dismiss;
+
 pub mod social_callback;
+
+pub mod social_connect;
 
 pub mod social_login;
 

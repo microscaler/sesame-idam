@@ -940,6 +940,203 @@ paths:
           content: *id006
       x-consumer: frontend
       x-consumer-note: Direct browser call to validate signup data (email/username availability)
+  /auth/social/{provider}/connect:
+    post:
+      tags:
+      - SocialLogin
+      summary: Start connecting a provider account to the signed-in account
+      description: |
+        The hosted page, after a recent sign-in, offers "Use Google next time" (social_link.rs). This starts the
+        provider round trip with the account bound in the OAuth state; the callback links the provider account only if
+        its verified address is the account's, then signs in as usual.
+      operationId: social_connect
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - microsoft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - client_id
+              - redirect_uri
+              properties:
+                client_id:
+                  type: string
+                  minLength: 1
+                  maxLength: 128
+                redirect_uri:
+                  type: string
+                  maxLength: 512
+      responses:
+        '200':
+          description: Where to send the browser, and the state its return must carry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialLoginStart'
+        '400':
+          description: "Unsupported provider, or redirect URI not allowed"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: "Missing token, or the sign-in is not recent (login_required)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: "Provider not configured for this tenant, or state store unavailable"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+  /auth/social/link:
+    post:
+      tags:
+      - SocialLogin
+      summary: Connect the provider account a social callback proved to the signed-in account
+      description: |
+        A social sign-in that met an existing account with the same address answered 409 with a `link_token`. Once
+        that account has signed in another way, it redeems the ticket here; a ticket only works for its own account.
+      operationId: social_link
+      security:
+      - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - link_token
+              properties:
+                link_token:
+                  type: string
+                  maxLength: 128
+      responses:
+        '200':
+          description: Connected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialLinked'
+        '400':
+          description: "Invalid, expired, used, or another account's ticket"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: "Missing token"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: "That provider account is connected to another account"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+  /auth/social/suggest:
+    get:
+      tags:
+      - SocialLogin
+      summary: Whether to offer the signed-in account "Use Google next time"
+      description: |
+        Gmail addresses and Google Workspace domains (MX at Google), not yet connected, in a tenant that offers Google,
+        and not dismissed in the last 30 days.
+      operationId: social_suggest
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: The offer, or none
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialSuggestion'
+        '401':
+          description: "Missing token"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+  /auth/social/suggest/dismiss:
+    post:
+      tags:
+      - SocialLogin
+      summary: '"Not now": hold the offer back for 30 days'
+      operationId: social_suggest_dismiss
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: Dismissed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  dismissed:
+                    type: boolean
+        '401':
+          description: "Missing token"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+  /auth/password/remove:
+    post:
+      tags:
+      - Authentication
+      summary: Stop using a password (the account signs in with its connected provider)
+      description: |
+        Needs a recent sign-in and a connected provider. The password becomes unusable; "Forgot your password?" still
+        sets a new one. The account holder is emailed.
+      operationId: password_remove
+      security:
+      - BearerAuth: []
+      responses:
+        '200':
+          description: The password no longer works
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  removed:
+                    type: boolean
+        '400':
+          description: "No connected provider to sign in with (no_linked_provider)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: "Missing token, or the sign-in is not recent (login_required)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
   /auth/social/providers:
     get:
       tags:
@@ -3597,6 +3794,10 @@ components:
           - redirect_uri_not_allowed
           - redirect_uri_required
           - tenant_state_mismatch
+          - link_email_mismatch
+          - provider_account_in_use
+          - invalid_link_token
+          - no_linked_provider
           description: |
             Machine-readable error code. Every code a handler can answer is listed: responses are validated against
             this schema, so an unlisted code turns into a 500 (tests/openapi_security.rs keeps the list complete).
@@ -3610,6 +3811,11 @@ components:
         hint:
           type: string
           description: Additional guidance for resolving the error
+        link_token:
+          type: string
+          description: |
+            `account_exists_link_required` from a social callback: a single-use ticket (10 minutes) the existing account,
+            once signed in another way, redeems at `POST /auth/social/link` to connect the provider account it proved.
       example:
         error: invalid_request
         error_description: Unauthorized (invalid or missing token)
@@ -5275,6 +5481,24 @@ components:
             maxLength: 512
         enabled:
           type: boolean
+    SocialLinked:
+      type: object
+      required:
+      - provider
+      properties:
+        provider:
+          type: string
+    SocialSuggestion:
+      type: object
+      properties:
+        provider:
+          type:
+          - string
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
     SocialLoginStart:
       type: object
       required:

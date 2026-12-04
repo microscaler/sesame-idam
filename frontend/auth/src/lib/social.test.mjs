@@ -37,7 +37,8 @@ test('a stale, foreign or malformed pending sign-in is refused', () => {
 });
 
 test('errors read as what the user can do', () => {
-  assert.match(socialFailure('account_exists_link_required', 'google'), /already exists/);
+  assert.match(socialFailure('account_exists_link_required', 'google'), /already have an account/);
+  assert.match(socialFailure('link_email_mismatch', 'google'), /different email/);
   assert.match(socialFailure('access_denied', 'google'), /cancelled/);
   assert.match(socialFailure('something_else', 'google'), /Google did not complete|with Google did not complete/);
 });

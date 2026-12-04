@@ -564,6 +564,46 @@ fn main() -> io::Result<()> {
                     );
                     dispatcher.add_route(route.clone(), tx);
                 }
+                "password_remove" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::password_remove::PasswordRemoveController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "social_connect" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::social_connect::SocialConnectController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "social_link" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::social_link::SocialLinkController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "social_suggest" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::social_suggest::SocialSuggestController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "social_suggest_dismiss" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::social_suggest_dismiss::SocialSuggestDismissController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
                 "tenant_oidc_client_get" => {
                     let tx = spawn_typed_with_stack_size_and_name(
                         controllers::tenant_oidc_client_get::TenantOidcClientGetController,

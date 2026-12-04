@@ -17,6 +17,8 @@ export interface PendingSocial {
   /** The sign-in page (path and query) the user left from. */
   returnTo: string;
   startedAt: number;
+  /** `connect`: a signed-in account connecting the provider to itself (the return offers to drop the password). */
+  mode?: 'signin' | 'connect';
 }
 
 export const callbackUrl = (): string => `${window.location.origin}/social/callback`;
@@ -52,7 +54,11 @@ export function socialFailure(code: string, provider: string): string {
   const name = PROVIDER_LABEL[provider] ?? provider;
   switch (code) {
     case 'account_exists_link_required':
-      return `An account with this email already exists. Sign in with your password, a passkey or an emailed code; you can add ${name} sign-in from your security settings afterwards.`;
+      return `You already have an account with this email. Sign in once below with your password, a passkey or an emailed code, and ${name} will be connected to it.`;
+    case 'link_email_mismatch':
+      return `That ${name} account uses a different email address from this account, so it was not connected.`;
+    case 'provider_account_in_use':
+      return `That ${name} account is already connected to another account.`;
     case 'email_not_verified':
       return `${name} has not verified this email address, so it cannot be used to sign in.`;
     case 'account_not_active':
