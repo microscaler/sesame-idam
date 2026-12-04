@@ -77,6 +77,7 @@ fn social_request(
             provider: provider.to_string(),
             redirect_uri: redirect_uri.to_string(),
             scope: None,
+            response_mode: None,
         },
         jwt_claims: None,
     }
@@ -86,6 +87,7 @@ fn error_body(outcome: SocialLoginOutcome) -> (u16, serde_json::Value) {
     match outcome {
         SocialLoginOutcome::Error(json) => (json.status, json.body),
         SocialLoginOutcome::Redirect(_) => panic!("expected error outcome, got redirect"),
+        SocialLoginOutcome::Json(_) => panic!("expected error outcome, got the json start"),
     }
 }
 

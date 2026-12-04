@@ -18,6 +18,8 @@ use crate::services::tenant_service::TenantService;
 /// Success redirect or structured error JSON.
 pub enum SocialLoginOutcome {
     Redirect(HttpRedirect),
+    /// `response_mode=json` (story 17.19): the hosted sign-in page keeps `state` and refuses a return it did not start.
+    Json(HttpJson<serde_json::Value>),
     Error(HttpJson<serde_json::Value>),
 }
 
@@ -25,7 +27,7 @@ impl HandlerResponseOutput for SocialLoginOutcome {
     fn into_handler_response(self) -> Result<HandlerResponse, serde_json::Error> {
         match self {
             Self::Redirect(r) => Ok(r.into_handler_response()?),
-            Self::Error(j) => j.into_handler_response(),
+            Self::Json(j) | Self::Error(j) => j.into_handler_response(),
         }
     }
 }
@@ -113,6 +115,12 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> SocialLoginOutcome {
         req.data.scope.as_deref(),
     );
 
+    if req.data.response_mode.as_deref() == Some("json") {
+        return SocialLoginOutcome::Json(HttpJson::ok(serde_json::json!({
+            "authorize_url": authorize_url,
+            "state": state,
+        })));
+    }
     SocialLoginOutcome::Redirect(HttpRedirect::found(authorize_url))
 }
 

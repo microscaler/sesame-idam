@@ -940,6 +940,47 @@ paths:
           content: *id006
       x-consumer: frontend
       x-consumer-note: Direct browser call to validate signup data (email/username availability)
+  /auth/social/providers:
+    get:
+      tags:
+      - SocialLogin
+      summary: The social providers a sign-in page may offer for a client
+      description: |
+        Story 17.19: the hosted sign-in page shows a button only for providers enabled for the client's tenant whose
+        secret is available. The tenant comes from the registered client.
+      operationId: social_providers
+      x-public-reason: "pre-authentication: what the sign-in page offers"
+      security: []
+      parameters:
+      - name: client_id
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+        description: Registered client; determines the tenant.
+      responses:
+        '200':
+          description: Providers to offer, possibly none
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - providers
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      type: string
+        '401':
+          description: Unknown or inactive client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
   /auth/social/{provider}/callback:
     post:
       tags:
@@ -1077,7 +1118,24 @@ paths:
         schema:
           type: string
         description: Additional OAuth scopes (e.g., "user:email" for GitHub)
+      - name: response_mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - redirect
+          - json
+        description: |
+          `json` (story 17.19): answer `200 {authorize_url, state}` instead of a 302, so the hosted sign-in page can
+          keep the state and refuse a return it did not start (login CSRF).
       responses:
+        '200':
+          description: "`response_mode=json`: where to send the browser, and the state the return must carry"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SocialLoginStart'
         '302':
           description: Redirect to OAuth provider authorization page
         '400':
@@ -2978,6 +3036,112 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: No SMS configuration for this environment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+  /tenant/oauth/{provider}:
+    get:
+      tags:
+      - TenantAdmin
+      summary: This tenant's sign-in app for a social provider (never the secret)
+      description: |
+        Story 10.22 (ADR-011): the tenant's own Google or Microsoft app, administered by the tenant's administrators
+        with their own token; the tenant is the token's. The client secret is never returned, only whether one is
+        set, where it comes from and whether it can be read now.
+      operationId: tenant_oauth_get
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - microsoft
+      responses:
+        '200':
+          description: The provider's configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantOAuthProviderView'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Tenant administrator role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not configured for this tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      x-brrtrouter-impl: true
+    post:
+      tags:
+      - TenantAdmin
+      summary: Create or change this tenant's sign-in app for a social provider (a full replacement; the secret is kept
+        when omitted)
+      description: |
+        A new configuration needs `client_secret`; a change without one keeps the stored secret. The secret is sealed
+        under the tenant-credential KEK (ADR-009 envelope) and is write-only. Redirect URIs are exact strings,
+        https only (http for localhost development).
+      operationId: tenant_oauth_set
+      security:
+      - BearerAuth: []
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - google
+          - microsoft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantOAuthProviderUpdate'
+      responses:
+        '200':
+          description: The provider's configuration after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantOAuthProviderView'
+        '400':
+          description: Invalid client id, secret or redirect URI; or a new configuration without a secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Tenant administrator role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Credential custody unavailable (no KEK configured)
           content:
             application/json:
               schema:
@@ -5026,6 +5190,84 @@ components:
           - string
           - 'null'
           format: date-time
+    TenantOAuthProviderView:
+      type: object
+      description: A tenant's sign-in app for one social provider (story 10.22). Never contains the secret.
+      required:
+      - provider
+      - client_id
+      - redirect_uris
+      - enabled
+      - secret_source
+      - secret_available
+      - config_version
+      - updated_at
+      properties:
+        provider:
+          type: string
+        client_id:
+          type: string
+        redirect_uris:
+          type: array
+          items:
+            type: string
+        enabled:
+          type: boolean
+        secret_source:
+          type: string
+          enum:
+          - sealed
+          - env
+          - none
+        secret_available:
+          type: boolean
+        config_version:
+          type: integer
+          format: int32
+        last_rotated_at:
+          type:
+          - string
+          - 'null'
+        last_rotated_by:
+          type:
+          - string
+          - 'null'
+        updated_at:
+          type: string
+    TenantOAuthProviderUpdate:
+      type: object
+      required:
+      - client_id
+      - redirect_uris
+      - enabled
+      properties:
+        client_id:
+          type: string
+          minLength: 1
+          maxLength: 512
+        client_secret:
+          type: string
+          maxLength: 512
+          description: Write-only. Omit to keep the stored secret.
+        redirect_uris:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 512
+        enabled:
+          type: boolean
+    SocialLoginStart:
+      type: object
+      required:
+      - authorize_url
+      - state
+      properties:
+        authorize_url:
+          type: string
+        state:
+          type: string
     TenantOAuthConfigRequest:
       type: object
       required:

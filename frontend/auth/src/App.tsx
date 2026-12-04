@@ -1,10 +1,19 @@
-import { createSignal, onCleanup, onMount, Show } from 'solid-js';
+import { createResource, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { applyTenantTheme, runtimeConfig } from '@sesame/shared';
 import { SignIn } from './pages/SignIn';
 import { ResetPassword } from './pages/ResetPassword';
 import { Security } from './pages/Security';
 import { SignUp } from './pages/SignUp';
-import { AuthError, completeOidcAuthorize, isChallenge, mintSessionCode, verifyMagicLink } from './lib/api';
+import {
+  AuthError,
+  completeOidcAuthorize,
+  isChallenge,
+  mintSessionCode,
+  socialCallback,
+  socialProviders,
+  verifyMagicLink,
+} from './lib/api';
+import { callbackUrl, socialFailure, takePending } from './lib/social';
 import type { MfaChallenge, TokenResponse } from './lib/api';
 import { decide, fetchAuthorizeStatus, restartTarget } from './lib/oidcRequest';
 
@@ -16,6 +25,7 @@ import { decide, fetchAuthorizeStatus, restartTarget } from './lib/oidcRequest';
  *   /authorize?tenant=&redirect_uri=&state=       → ADR-010 session-code handoff
  *   /verify-magic?tenant=&token=&state=           → magic-link "click"
  *   /account/security?tenant=&client_id=          → sign-in security (passkeys, authenticator app, recovery codes)
+ *   /social/callback?code=&state=                 → a provider (Google) returning; continues the page it left from
  *
  * OIDC path: after password/OTP, POST /oauth/authorize/complete and follow the
  * 302 to the registered RP redirect with `code` + `state`.
@@ -38,7 +48,13 @@ function handoffFailure(e: unknown): string {
 }
 
 export function App() {
-  const params = new URLSearchParams(window.location.search);
+  // Story 17.19: a provider returns here with its code; the page the sign-in left from (its request, tenant and client)
+  // was kept for this tab (lib/social.ts) and this page continues as that one.
+  const isSocialReturn = window.location.pathname === '/social/callback';
+  const providerReturn = new URLSearchParams(window.location.search);
+  const pendingSocial = isSocialReturn ? takePending() : null;
+  const resumed = pendingSocial ? new URL(pendingSocial.returnTo, window.location.origin) : null;
+  const params = resumed ? resumed.searchParams : new URLSearchParams(window.location.search);
   const requestId = params.get('request_id') ?? '';
   // The request names its tenant and client; a deployment may set defaults in /config.json. Never a built-in one.
   const tenantId = params.get('tenant') ?? runtimeConfig().defaultTenant ?? '';
@@ -46,7 +62,7 @@ export function App() {
   const redirectUri = params.get('redirect_uri') ?? '';
   const state = params.get('state') ?? '';
   const magicToken = params.get('token');
-  const path = window.location.pathname;
+  const path = resumed ? resumed.pathname : window.location.pathname;
   const isReset = path.includes('reset-password') || path.includes('forgot-password');
   const isSecurity = path.includes('account/security');
   const isOidc = requestId.length > 0;
@@ -72,9 +88,19 @@ export function App() {
   // A magic link whose account has a second factor: the sign-in continues with its second step (ADR-008).
   const [magicChallenge, setMagicChallenge] = createSignal<MfaChallenge | undefined>();
 
+  const [socialError, setSocialError] = createSignal('');
+  const [providers] = createResource(
+    () => (clientId && !isReset && !isSecurity ? clientId : false),
+    (id) => socialProviders(id),
+  );
+
   const [status, setStatus] = createSignal<'ready' | 'verifying' | 'leaving' | 'error'>(
-    goHome
+    isSocialReturn && !pendingSocial
+      ? 'error'
+      : goHome
       ? 'leaving'
+      : pendingSocial && tenantId && clientId
+      ? 'verifying'
       : !tenantId || (!isReset && !clientId)
       ? 'error'
       : path.includes('verify-magic') && magicToken
@@ -82,7 +108,9 @@ export function App() {
         : 'ready',
   );
   const [error, setError] = createSignal(
-    !tenantId || (!isReset && !clientId)
+    isSocialReturn && !pendingSocial
+      ? 'This sign-in was not started on this page, or took too long. Go back to the application and sign in again.'
+      : !tenantId || (!isReset && !clientId)
       ? 'This sign-in link is incomplete: it does not name the application. Start again from the application.'
       : '',
   );
@@ -137,6 +165,38 @@ export function App() {
         window.clearTimeout(recheckTimer);
       });
       void checkRequest(true);
+    }
+
+    if (status() === 'verifying' && pendingSocial) {
+      // the code is single-use: a reload must not post it again
+      window.history.replaceState(null, '', pendingSocial.returnTo);
+      const provider = pendingSocial.provider;
+      const providerError = providerReturn.get('error');
+      if (providerError) {
+        setSocialError(socialFailure(providerError, provider));
+        setStatus('ready');
+        return;
+      }
+      const code = providerReturn.get('code') ?? '';
+      const returnedState = providerReturn.get('state') ?? '';
+      if (!code || returnedState !== pendingSocial.state) {
+        setSocialError(socialFailure('invalid_state', provider));
+        setStatus('ready');
+        return;
+      }
+      try {
+        const result = await socialCallback(tenantId, provider, code, returnedState, callbackUrl());
+        if (isChallenge(result)) {
+          setMagicChallenge(result);
+          setStatus('ready');
+          return;
+        }
+        void complete(result);
+      } catch (e) {
+        setSocialError(socialFailure(e instanceof AuthError ? e.code : 'request_failed', provider));
+        setStatus('ready');
+      }
+      return;
     }
 
     if (status() === 'verifying' && magicToken) {
@@ -219,6 +279,8 @@ export function App() {
           clientId={clientId}
           tenantName={tenantId}
           initialChallenge={magicChallenge()}
+          initialError={socialError() || undefined}
+          socialProviders={providers() ?? []}
           onAuthenticated={(t) => void complete(t)}
           forgotHref={forgotHref}
           magicLink={!isOidc}

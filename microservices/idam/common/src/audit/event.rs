@@ -28,6 +28,9 @@ pub enum AuditEventType {
     /// A sign-in method changed (second factor or passkey added or removed, recovery codes generated or used:
     /// ADR-008 §6). Security-relevant: announced to the account holder as well.
     AuthenticatorChanged,
+    /// A tenant's own sign-in configuration changed (a social provider's app or secret, story 10.22). Security-relevant:
+    /// it decides who can sign in to the tenant.
+    TenantConfigChanged,
 }
 
 impl AuditEventType {
@@ -45,6 +48,7 @@ impl AuditEventType {
             AuditEventType::VersionMismatch => "version_mismatch",
             AuditEventType::TokenBindingMismatch => "token_binding_mismatch",
             AuditEventType::AuthenticatorChanged => "authenticator_changed",
+            AuditEventType::TenantConfigChanged => "tenant_config_changed",
         }
     }
 
@@ -62,6 +66,7 @@ impl AuditEventType {
             AuditEventType::VersionMismatch => AuditLevel::Warn,
             AuditEventType::TokenBindingMismatch => AuditLevel::Error,
             AuditEventType::AuthenticatorChanged => AuditLevel::Warn,
+            AuditEventType::TenantConfigChanged => AuditLevel::Warn,
         }
     }
 
@@ -76,6 +81,7 @@ impl AuditEventType {
                 | AuditEventType::VersionMismatch
                 | AuditEventType::TokenBindingMismatch
                 | AuditEventType::AuthenticatorChanged
+                | AuditEventType::TenantConfigChanged
         )
     }
 }

@@ -8,10 +8,12 @@ import {
   passkeyVerify,
   sendEmailOtp,
   sendMagicLink,
+  socialStart,
   verifyEmailOtp,
 } from '../lib/api';
 import type { MfaChallenge, SignInResult, TokenResponse } from '../lib/api';
 import { SecondStep } from '../components/SecondStep';
+import { callbackUrl, PROVIDER_LABEL, savePending } from '../lib/social';
 import {
   assertionJSON,
   cancelled,
@@ -41,6 +43,10 @@ export interface SignInProps {
   magicLink?: boolean;
   /** Offered when the deployment opens sign-up: switch to creating an account in this same request. */
   onSignUp?: () => void;
+  /** Social providers the client's tenant offers (story 17.19): a "Continue with …" button each. */
+  socialProviders?: string[];
+  /** A message to show on arrival (a provider sign-in that did not complete). */
+  initialError?: string;
 }
 
 /**
@@ -63,7 +69,7 @@ export function SignIn(props: SignInProps) {
   const [email, setEmail] = createSignal('');
   const [password, setPassword] = createSignal('');
   const [code, setCode] = createSignal('');
-  const [error, setError] = createSignal('');
+  const [error, setError] = createSignal(props.initialError ?? '');
   const [busy, setBusy] = createSignal(false);
   const [challenge, setChallenge] = createSignal<MfaChallenge | undefined>(props.initialChallenge);
 
@@ -123,6 +129,21 @@ export function SignIn(props: SignInProps) {
     }
   };
 
+  // Story 17.19: the provider returns to this page's /social/callback; the state and the page to come back to are kept
+  // for that tab only (lib/social.ts).
+  const continueWith = (provider: string) =>
+    run(async () => {
+      stopAutofill();
+      const { authorize_url, state } = await socialStart(props.tenantId, provider, props.clientId, callbackUrl());
+      savePending({
+        provider,
+        state,
+        returnTo: window.location.pathname + window.location.search,
+        startedAt: Date.now(),
+      });
+      window.location.assign(authorize_url);
+    });
+
   const heading = () => props.title ?? (props.tenantName ? `Sign in to ${props.tenantName}` : 'Sign in');
 
   return (
@@ -151,6 +172,20 @@ export function SignIn(props: SignInProps) {
       </Show>
 
       <Show when={step() === 'identify'}>
+        <Show when={(props.socialProviders ?? []).length > 0}>
+          <div class="mb-4 flex flex-col gap-2">
+            {(props.socialProviders ?? []).map((provider) => (
+              <Button variant="secondary" full loading={busy()} onClick={() => void continueWith(provider)}>
+                Continue with {PROVIDER_LABEL[provider] ?? provider}
+              </Button>
+            ))}
+          </div>
+          <div class="mb-4 flex items-center gap-3 text-theme-xs text-gray-400" aria-hidden="true">
+            <span class="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+            or
+            <span class="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
+          </div>
+        </Show>
         <form
           onSubmit={(e) => {
             e.preventDefault();

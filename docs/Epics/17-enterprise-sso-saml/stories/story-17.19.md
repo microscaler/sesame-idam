@@ -6,7 +6,13 @@
 
 ## Status
 
-Not started (added 2026-12-04). Depends on: 10.22.
+Built 2026-12-04 (hosted page: `lib/social.ts`, `/social/callback`; API: `GET /auth/social/providers`, `response_mode=json`
+on `social_login`). Depends on: 10.22.
+
+How it resumes: the hosted page keeps the issued `state` and the page it left from (which carries the pending
+authorization request) in sessionStorage for that tab, refuses a return with any other state, posts the code to
+`/auth/social/{provider}/callback`, and finishes exactly like a password sign-in (second step if needed, then
+`/oauth/authorize/complete`). No change to the authorization server was needed.
 
 ## Summary
 
@@ -14,10 +20,12 @@ The hosted sign-in page offers "Continue with Google" (and Microsoft) when the c
 
 ## Acceptance criteria
 
-- [ ] The hosted page shows provider buttons only for providers enabled for the client's tenant (no button, no 503).
-- [ ] Sesame's callback URL is the only redirect URI the provider sees; `state` is single-use, bound to the browser and the pending authorization request, 10-minute expiry.
-- [ ] Google: `email_verified` required; the account is found by the provider's stable subject (`social_accounts`), never by email alone after first link.
-- [ ] Linking policy: an existing password account with the same verified email is linked only after the user also proves the existing account (password, passkey or emailed code) — written into ADR-008's recovery section; a new email creates an account when the client's sign-up policy is open.
-- [ ] An account with a passkey or authenticator app, or in an organisation that requires one, completes the second step before any code is issued.
-- [ ] The relying party receives a code; no token appears in any URL or page (ADR-014 conformance).
+- [x] The hosted page shows provider buttons only for providers enabled for the client's tenant (no button, no 503).
+- [x] Sesame's callback URL is the only redirect URI the provider sees; `state` is single-use (Redis, server side) and
+  bound to the tab that started it (sessionStorage), 10-minute expiry.
+- [x] Google: `email_verified` required; the account is found by the provider's stable subject (`social_accounts`), never by email alone after first link.
+- [ ] (first cut: refused with 409 `account_exists_link_required` and a message to sign in another way; linking from the
+  security page is the follow-up) Linking policy: an existing password account with the same verified email is linked only after the user also proves the existing account (password, passkey or emailed code) — written into ADR-008's recovery section; a new email creates an account when the client's sign-up policy is open.
+- [x] An account with a passkey or authenticator app, or in an organisation that requires one, completes the second step before any code is issued.
+- [x] The relying party receives a code; no token appears in any URL or page (ADR-014 conformance).
 - [ ] pp: a PriceWhisperer test user signs in to the trader app with Google end to end.

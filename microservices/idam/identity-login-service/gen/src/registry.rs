@@ -174,6 +174,12 @@ pub unsafe fn register_all(dispatcher: &mut Dispatcher) {
     );
 
     dispatcher.register_typed_with_stack_size(
+        "social_providers",
+        crate::controllers::social_providers::SocialProvidersController,
+        20480,
+    );
+
+    dispatcher.register_typed_with_stack_size(
         "social_callback",
         crate::controllers::social_callback::SocialCallbackController,
         20480,
@@ -182,7 +188,7 @@ pub unsafe fn register_all(dispatcher: &mut Dispatcher) {
     dispatcher.register_typed_with_stack_size(
         "social_login",
         crate::controllers::social_login::SocialLoginController,
-        20480,
+        24576,
     );
 
     dispatcher.register_typed_with_stack_size(
@@ -314,6 +320,18 @@ pub unsafe fn register_all(dispatcher: &mut Dispatcher) {
     dispatcher.register_typed_with_stack_size(
         "set_active_organization",
         crate::controllers::set_active_organization::SetActiveOrganizationController,
+        20480,
+    );
+
+    dispatcher.register_typed_with_stack_size(
+        "tenant_oauth_get",
+        crate::controllers::tenant_oauth_get::TenantOauthGetController,
+        20480,
+    );
+
+    dispatcher.register_typed_with_stack_size(
+        "tenant_oauth_set",
+        crate::controllers::tenant_oauth_set::TenantOauthSetController,
         20480,
     );
 
@@ -600,6 +618,14 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
                 );
                 dispatcher.add_route(route.clone(), tx);
             }
+            "social_providers" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::social_providers::SocialProvidersController,
+                    20480,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
             "social_callback" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::social_callback::SocialCallbackController,
@@ -611,7 +637,7 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
             "social_login" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::social_login::SocialLoginController,
-                    20480,
+                    24576,
                     Some(route.handler_name.as_ref()),
                 );
                 dispatcher.add_route(route.clone(), tx);
@@ -787,6 +813,22 @@ pub unsafe fn register_from_spec(dispatcher: &mut Dispatcher, routes: &[RouteMet
             "set_active_organization" => {
                 let tx = spawn_typed_with_stack_size_and_name(
                     crate::controllers::set_active_organization::SetActiveOrganizationController,
+                    20480,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
+            "tenant_oauth_get" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::tenant_oauth_get::TenantOauthGetController,
+                    20480,
+                    Some(route.handler_name.as_ref()),
+                );
+                dispatcher.add_route(route.clone(), tx);
+            }
+            "tenant_oauth_set" => {
+                let tx = spawn_typed_with_stack_size_and_name(
+                    crate::controllers::tenant_oauth_set::TenantOauthSetController,
                     20480,
                     Some(route.handler_name.as_ref()),
                 );

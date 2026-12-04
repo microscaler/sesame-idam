@@ -540,6 +540,30 @@ fn main() -> io::Result<()> {
                     );
                     dispatcher.add_route(route.clone(), tx);
                 }
+                "social_providers" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::social_providers::SocialProvidersController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "tenant_oauth_get" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::tenant_oauth_get::TenantOauthGetController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
+                "tenant_oauth_set" => {
+                    let tx = spawn_typed_with_stack_size_and_name(
+                        controllers::tenant_oauth_set::TenantOauthSetController,
+                        65536,
+                        Some(route.handler_name.as_ref()),
+                    );
+                    dispatcher.add_route(route.clone(), tx);
+                }
                 "tenant_oidc_client_get" => {
                     let tx = spawn_typed_with_stack_size_and_name(
                         controllers::tenant_oidc_client_get::TenantOidcClientGetController,

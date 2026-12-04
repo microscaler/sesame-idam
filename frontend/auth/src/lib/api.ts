@@ -290,3 +290,43 @@ export const passkeyRegister = (
     credential,
     label: label ?? null,
   });
+
+// ---- Social sign-in on the hosted page (story 17.19) ----
+
+async function getJson<T>(path: string, tenantId?: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: tenantId ? { 'X-Tenant-ID': tenantId } : {},
+    credentials: 'include',
+  });
+  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!res.ok) {
+    throw new AuthError(String(json.error ?? 'request_failed'), String(json.error_description ?? 'Something went wrong'));
+  }
+  return json as T;
+}
+
+/** The social providers this client's tenant offers (enabled, with a usable secret); none when the call fails. */
+export const socialProviders = async (clientId: string): Promise<string[]> => {
+  try {
+    const r = await getJson<{ providers?: string[] }>(`/auth/social/providers?client_id=${encodeURIComponent(clientId)}`);
+    return Array.isArray(r.providers) ? r.providers : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Start a provider sign-in: where to send the browser, and the state its return must carry. */
+export const socialStart = (tenantId: string, provider: string, clientId: string, redirectUri: string) =>
+  getJson<{ authorize_url: string; state: string }>(
+    `/auth/social/${encodeURIComponent(provider)}/login?client_id=${encodeURIComponent(clientId)}` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}&response_mode=json`,
+    tenantId,
+  );
+
+/** Finish it: tokens, or the second step (ADR-008: a social sign-in is a first factor like any other). */
+export const socialCallback = (tenantId: string, provider: string, code: string, state: string, redirectUri: string) =>
+  post<SignInResult>(`/auth/social/${encodeURIComponent(provider)}/callback`, tenantId, {
+    code,
+    state,
+    redirect_uri: redirectUri,
+  });

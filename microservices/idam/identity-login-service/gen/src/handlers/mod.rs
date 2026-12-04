@@ -57,6 +57,8 @@ pub mod auth_session_code;
 
 pub mod signup_validate;
 
+pub mod social_providers;
+
 pub mod social_callback;
 
 pub mod social_login;
@@ -104,6 +106,10 @@ pub mod platform_tenant_sms_revoke;
 pub mod platform_tenant_status_patch;
 
 pub mod set_active_organization;
+
+pub mod tenant_oauth_get;
+
+pub mod tenant_oauth_set;
 
 pub mod tenant_oidc_client_list;
 

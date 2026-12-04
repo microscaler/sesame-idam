@@ -56,3 +56,4 @@ identity-login-service/20261026180000_oidc_client_initiate_login_uri.sql
 identity-login-service/20261027090000_mfa_factors.sql
 org-mgmt/20261027090002_org_auth_policies.sql
 rls/20261027090001_mfa_rls.sql
+identity-login-service/20261204100000_tenant_oauth_sealed_secret.sql

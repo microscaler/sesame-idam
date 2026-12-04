@@ -1857,6 +1857,18 @@ pub struct SocialLoginResponse {
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialLoginStart {
+    pub authorize_url: String,
+
+    pub state: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct SocialProvidersResponse {
+    pub providers: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
 pub struct TenantOAuthConfigRequest {
     pub client_id: String,
 
@@ -1893,6 +1905,105 @@ pub struct TenantOAuthConfigResponse {
     pub redirect_uris: Vec<String>,
 
     pub secret_env_key: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct TenantOAuthProviderUpdate {
+    pub client_id: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_secret: Option<String>,
+
+    pub enabled: bool,
+
+    pub redirect_uris: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct TenantOAuthProviderView {
+    pub client_id: String,
+
+    pub config_version: i32,
+
+    pub enabled: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_at: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_by: Option<String>,
+
+    pub provider: String,
+
+    pub redirect_uris: Vec<String>,
+
+    pub secret_available: bool,
+
+    pub secret_source: String,
+
+    pub updated_at: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct TenantOauthGetResponse {
+    pub client_id: String,
+
+    pub config_version: i32,
+
+    pub enabled: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_at: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_by: Option<String>,
+
+    pub provider: String,
+
+    pub redirect_uris: Vec<String>,
+
+    pub secret_available: bool,
+
+    pub secret_source: String,
+
+    pub updated_at: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct TenantOauthSetRequest {
+    pub client_id: String,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_secret: Option<String>,
+
+    pub enabled: bool,
+
+    pub redirect_uris: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct TenantOauthSetResponse {
+    pub client_id: String,
+
+    pub config_version: i32,
+
+    pub enabled: bool,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_at: Option<String>,
+
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_rotated_by: Option<String>,
+
+    pub provider: String,
+
+    pub redirect_uris: Vec<String>,
+
+    pub secret_available: bool,
+
+    pub secret_source: String,
+
+    pub updated_at: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, Default)]
