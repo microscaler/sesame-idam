@@ -25,7 +25,7 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> HttpJson<serde_json::Value> 
         Ok(Some(view)) => {
             serde_json::to_value(view).map_or_else(|_| error(500, "internal_error"), HttpJson::ok)
         }
-        Ok(None) => error(404, "not_configured"),
+        Ok(None) => error(404, "oauth_config_not_found"),
         Err(e) => {
             tracing::error!(error = %e, "tenant_oauth_get: lookup failed");
             error(500, "internal_error")

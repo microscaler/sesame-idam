@@ -3580,6 +3580,23 @@ components:
           - factor_exists
           - policy_requires_factor
           - mfa_unavailable
+          - account_exists_link_required
+          - account_not_active
+          - client_secret_required
+          - custody_unavailable
+          - email_not_verified
+          - invalid_client_id
+          - invalid_client_secret
+          - invalid_redirect_uri
+          - invalid_state
+          - oauth_not_configured
+          - oauth_state_unavailable
+          - provider_exchange_failed
+          - provider_state_mismatch
+          - redirect_uri_mismatch
+          - redirect_uri_not_allowed
+          - redirect_uri_required
+          - tenant_state_mismatch
           description: |
             Machine-readable error code. Every code a handler can answer is listed: responses are validated against
             this schema, so an unlisted code turns into a 500 (tests/openapi_security.rs keeps the list complete).
