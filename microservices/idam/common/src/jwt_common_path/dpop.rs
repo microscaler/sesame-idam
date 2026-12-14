@@ -1010,8 +1010,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/test".to_string(),
-            handler_name: "test".to_string(),
+            path: "/test".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers: brrtrouter::dispatcher::HeaderVec::new(),
@@ -1033,14 +1033,14 @@ mod tests {
         let _env = crate::test_env_lock();
         let (reply_tx, _reply_rx) = may::sync::mpsc::channel();
         let mut headers = brrtrouter::dispatcher::HeaderVec::new();
-        headers.push((std::sync::Arc::from("DPoP"), "dpop-proof-jwt".to_string()));
+        headers.push((std::sync::Arc::from("DPoP"), "dpop-proof-jwt".into()));
         let req = brrtrouter::dispatcher::HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/test".to_string(),
-            handler_name: "test".to_string(),
+            path: "/test".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers,
@@ -1064,8 +1064,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/test".to_string(),
-            handler_name: "test".to_string(),
+            path: "/test".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers: brrtrouter::dispatcher::HeaderVec::new(),

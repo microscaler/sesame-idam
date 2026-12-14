@@ -7,10 +7,10 @@ use sesame_idam_authz_core_gen::handlers::list_retention_policies::Request;
 fn make_request() -> TypedHandlerRequest<Request> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: "/authz/audit/events/retention".to_string(),
-        handler_name: "list_retention_policies".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/retention".into(),
+        handler_name: "list_retention_policies".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
         },

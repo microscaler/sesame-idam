@@ -9,10 +9,10 @@ use sesame_idam_identity_session_service_gen::handlers::openid_configuration::Re
 fn openid_configuration_returns_populated_document() {
     let req = TypedHandlerRequest {
         method: Method::GET,
-        path: "/.well-known/openid-configuration".to_string(),
-        handler_name: "openid_configuration".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/.well-known/openid-configuration".into(),
+        handler_name: "openid_configuration".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {},
         jwt_claims: None,
     };

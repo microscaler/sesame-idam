@@ -27,10 +27,10 @@ const TEST_TENANT: &str = "bdd-account-first-tenant";
 fn register_request(email: &str, password: &str) -> TypedHandlerRequest<RegisterRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -117,10 +117,10 @@ fn set_active_org_request(
 ) -> TypedHandlerRequest<SetActiveOrgRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/sessions/active-organization".to_string(),
-        handler_name: "set_active_organization".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/sessions/active-organization".into(),
+        handler_name: "set_active_organization".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: SetActiveOrgRequest {
             organization_id: org_id.to_string(),
             x_tenant_id: Some(TEST_TENANT.to_string()),

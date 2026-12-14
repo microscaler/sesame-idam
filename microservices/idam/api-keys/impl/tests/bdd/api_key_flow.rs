@@ -102,10 +102,10 @@ fn create_request(
 ) -> TypedHandlerRequest<CreateRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/api-keys".to_string(),
-        handler_name: "create_api_key".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/api-keys".into(),
+        handler_name: "create_api_key".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CreateRequest {
             expires_in_days: expires_in_days.map(|d| i32::try_from(d).expect("days fit i32")),
             metadata: None,
@@ -126,10 +126,10 @@ fn validate_request(
 ) -> TypedHandlerRequest<ValidateRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/api-keys/validate".to_string(),
-        handler_name: "validate_api_key".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/api-keys/validate".into(),
+        handler_name: "validate_api_key".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: ValidateRequest {
             api_key: api_key.to_string(),
             key_type: key_type.map(String::from),

@@ -61,14 +61,14 @@ fn make_request(
 ) -> HandlerRequest {
     let mut hv = HeaderVec::new();
     for (k, v) in headers {
-        hv.push((Arc::from(k), v.to_string()));
+        hv.push((Arc::from(k), v.to_string().into()));
     }
     HandlerRequest {
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method,
-        path: "/health".to_string(),
-        handler_name: handler_name.to_string(),
+        path: "/health".into(),
+        handler_name: handler_name.to_string().into(),
         path_params: brrtrouter::router::ParamVec::default(),
         query_params: brrtrouter::router::ParamVec::default(),
         raw_query: None,

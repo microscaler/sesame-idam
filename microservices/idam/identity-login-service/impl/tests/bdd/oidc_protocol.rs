@@ -95,10 +95,10 @@ fn authorize_request(
 ) -> TypedHandlerRequest<AuthorizeRequest> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/authorize".to_string(),
-        handler_name: "oauth_authorize".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize".into(),
+        handler_name: "oauth_authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AuthorizeRequest {
             client_id: client_id.to_string(),
             response_type: "code".to_string(),

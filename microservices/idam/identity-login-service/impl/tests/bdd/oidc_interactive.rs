@@ -134,10 +134,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     // 1) Authorize → hosted auth request_id
     let authorize = oauth_authorize::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/authorize".to_string(),
-        handler_name: "oauth_authorize".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize".into(),
+        handler_name: "oauth_authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AuthorizeRequest {
             client_id: FIXTURE_CLIENT.to_string(),
             response_type: "code".to_string(),
@@ -163,10 +163,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     // 2) Password login (demo user or freshly registered)
     let mut login = auth_login::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: DEMO_EMAIL.to_string(),
@@ -180,10 +180,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         let email = format!("oidc_{}@example.com", uuid::Uuid::new_v4().simple());
         let reg = auth_register::handle(TypedHandlerRequest {
             method: Method::POST,
-            path: "/auth/register".to_string(),
-            handler_name: "auth_register".to_string(),
-            path_params: HashMap::new(),
-            query_params: HashMap::new(),
+            path: "/auth/register".into(),
+            handler_name: "auth_register".into(),
+            path_params: Default::default(),
+            query_params: Default::default(),
             data: RegisterRequest {
                 client_id: FIXTURE_WEB_CLIENT.to_string(),
                 email: email.clone(),
@@ -199,10 +199,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         assert_eq!(reg.status, 201, "register fallback: {:?}", reg.body);
         login = auth_login::handle(TypedHandlerRequest {
             method: Method::POST,
-            path: "/auth/login".to_string(),
-            handler_name: "auth_login".to_string(),
-            path_params: HashMap::new(),
-            query_params: HashMap::new(),
+            path: "/auth/login".into(),
+            handler_name: "auth_login".into(),
+            path_params: Default::default(),
+            query_params: Default::default(),
             data: LoginRequest {
                 client_id: FIXTURE_WEB_CLIENT.to_string(),
                 email,
@@ -221,10 +221,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     // 3) Complete → RP redirect with code
     let complete = oauth_authorize_complete::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/oauth/authorize/complete".to_string(),
-        handler_name: "oauth_authorize_complete".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize/complete".into(),
+        handler_name: "oauth_authorize_complete".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CompleteRequest {
             request_id: request_id.clone(),
         },
@@ -240,10 +240,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     // 4) Token exchange (public client + PKCE)
     let token = oauth_token::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/oauth/token".to_string(),
-        handler_name: "oauth_token".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/token".into(),
+        handler_name: "oauth_token".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: TokenRequest {
             client_id: Some(FIXTURE_CLIENT.to_string()),
             client_secret: None,
@@ -268,10 +268,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     // Replay must fail closed
     let replay = oauth_token::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/oauth/token".to_string(),
-        handler_name: "oauth_token".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/token".into(),
+        handler_name: "oauth_token".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: TokenRequest {
             client_id: Some(FIXTURE_CLIENT.to_string()),
             client_secret: None,
@@ -295,10 +295,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
     }
     let userinfo = oauth_userinfo::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/userinfo".to_string(),
-        handler_name: "oauth_userinfo".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/userinfo".into(),
+        handler_name: "oauth_userinfo".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: UserinfoRequest {},
         jwt_claims: Some(userinfo_claims),
     });
@@ -309,10 +309,10 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
 fn authorize_status(request_id: &str, client_id: &str) -> serde_json::Value {
     let status = oauth_authorize_status::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/authorize/status".to_string(),
-        handler_name: "oauth_authorize_status".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize/status".into(),
+        handler_name: "oauth_authorize_status".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: StatusRequest {
             request_id: request_id.to_string(),
             client_id: client_id.to_string(),
@@ -346,10 +346,10 @@ fn authorize_status_is_read_only_and_names_the_registered_restart() {
     let (_verifier, challenge) = pkce_pair();
     let authorize = oauth_authorize::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/authorize".to_string(),
-        handler_name: "oauth_authorize".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize".into(),
+        handler_name: "oauth_authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AuthorizeRequest {
             client_id: FIXTURE_CLIENT.to_string(),
             response_type: "code".to_string(),

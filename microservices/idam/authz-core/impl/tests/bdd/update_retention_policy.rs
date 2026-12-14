@@ -7,10 +7,10 @@ use sesame_idam_authz_core_gen::handlers::update_retention_policy::Request;
 fn make_request(method: Method, handler_name: &str, data: Request) -> TypedHandlerRequest<Request> {
     TypedHandlerRequest {
         method,
-        path: "/authz/audit/retention/retention-rule-1".to_string(),
-        handler_name: handler_name.to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/retention/retention-rule-1".into(),
+        handler_name: handler_name.to_string().into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data,
         jwt_claims: None,
     }

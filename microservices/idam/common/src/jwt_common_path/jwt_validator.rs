@@ -46,7 +46,7 @@ pub fn extract_bearer_token(request: &HandlerRequest) -> Result<String, AuthErro
     let mut auth_value: Option<String> = None;
     for (key, value) in &request.headers {
         if key.eq_ignore_ascii_case("Authorization") {
-            auth_value = Some(value.clone());
+            auth_value = Some(value.to_string());
             break;
         }
     }
@@ -275,15 +275,15 @@ mod tests {
     fn create_request_raw(auth_header: &str) -> HandlerRequest {
         let mut headers = HeaderVec::new();
         if !auth_header.is_empty() {
-            headers.push(("authorization".into(), auth_header.to_string()));
+            headers.push(("authorization".into(), auth_header.to_string().into()));
         }
         HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: RequestId::new(),
             method: Method::GET,
-            path: "/test".to_string(),
-            handler_name: "test".to_string(),
+            path: "/test".into(),
+            handler_name: "test".into(),
             path_params: ParamVec::new(),
             query_params: ParamVec::new(),
             headers,

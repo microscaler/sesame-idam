@@ -19,15 +19,15 @@ fn make_export_status_request(
 ) -> brrtrouter::dispatcher::HandlerRequest {
     let mut hv = HeaderVec::new();
     for (k, v) in headers {
-        hv.push((std::sync::Arc::from(k), v.to_string()));
+        hv.push((std::sync::Arc::from(k), v.to_string().into()));
     }
     brrtrouter::dispatcher::HandlerRequest {
         raw_query: None,
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method,
-        path: path.to_string(),
-        handler_name: "check_export_status".to_string(),
+        path: path.to_string().into(),
+        handler_name: "check_export_status".into(),
         path_params: brrtrouter::router::ParamVec::default(),
         query_params: brrtrouter::router::ParamVec::default(),
         headers: hv,
@@ -47,10 +47,10 @@ fn invoke_export_status_request(
 ) -> Response {
     let typed_req = brrtrouter::typed::TypedHandlerRequest {
         method: req.method.clone(),
-        path: req.path.clone(),
-        handler_name: req.handler_name.clone(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: req.path.clone().into(),
+        handler_name: req.handler_name.clone().into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };

@@ -20,10 +20,10 @@ fn export_csv_returns_pending() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/export".to_string(),
-        handler_name: "export_audit_events".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/export".into(),
+        handler_name: "export_audit_events".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -70,10 +70,10 @@ fn export_json_returns_pending() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/export".to_string(),
-        handler_name: "export_audit_events".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/export".into(),
+        handler_name: "export_audit_events".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -147,10 +147,10 @@ fn export_id_is_nonempty_string() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/export".to_string(),
-        handler_name: "export_audit_events".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/export".into(),
+        handler_name: "export_audit_events".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -181,10 +181,10 @@ fn status_is_pending_string() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/export".to_string(),
-        handler_name: "export_audit_events".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/export".into(),
+        handler_name: "export_audit_events".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };

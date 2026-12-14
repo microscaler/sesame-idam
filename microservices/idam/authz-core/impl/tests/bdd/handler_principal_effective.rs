@@ -31,10 +31,10 @@ fn given_valid_effective_request() {
 fn when_effective_valid() {
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/principals/effective".to_string(),
-        handler_name: "principal_effective".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/effective".into(),
+        handler_name: "principal_effective".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -85,10 +85,10 @@ fn given_effective_with_inheritance() {
 fn when_effective_with_inherit() {
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/principals/effective".to_string(),
-        handler_name: "principal_effective".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/effective".into(),
+        handler_name: "principal_effective".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -132,10 +132,10 @@ fn given_effective_with_org() {
 fn when_effective_with_org() {
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/principals/effective".to_string(),
-        handler_name: "principal_effective".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/effective".into(),
+        handler_name: "principal_effective".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "test-user-with-org".to_string(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),

@@ -89,10 +89,10 @@ fn authenticate() -> (String, Option<String>) {
     let email = unique_email();
     let resp = auth_register::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.clone(),
@@ -109,10 +109,10 @@ fn authenticate() -> (String, Option<String>) {
 
     let resp = auth_login::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email,
@@ -136,10 +136,10 @@ fn mint(
 ) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     auth_session_code::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/session/code".to_string(),
-        handler_name: "auth_session_code".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/session/code".into(),
+        handler_name: "auth_session_code".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CodeReq {
             access_token: access_token.to_string(),
             refresh_token,
@@ -157,10 +157,10 @@ fn redeem(
 ) -> sesame_idam_identity_login_service_gen::handlers::auth_token::Response {
     auth_token::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/token".to_string(),
-        handler_name: "auth_token".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/token".into(),
+        handler_name: "auth_token".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: TokenReq {
             actor_token: None,
             client_id: None,

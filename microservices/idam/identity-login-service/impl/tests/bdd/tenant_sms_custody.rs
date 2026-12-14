@@ -58,10 +58,10 @@ fn unique_slug(prefix: &str) -> String {
 fn mint_tenant(slug: &str) {
     let req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/platform/tenants".to_string(),
-        handler_name: "platform_tenant_create".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/platform/tenants".into(),
+        handler_name: "platform_tenant_create".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "SMS Custody BDD".to_string(),
@@ -77,13 +77,14 @@ fn mint_tenant(slug: &str) {
 fn upsert(slug: &str, data: SmsUpsertRequest) -> (u16, serde_json::Value) {
     let req = TypedHandlerRequest {
         method: Method::PUT,
-        path: format!("/platform/tenants/{slug}/sms/{ENV}"),
-        handler_name: "platform_tenant_sms_upsert".to_string(),
+        path: format!("/platform/tenants/{slug}/sms/{ENV}").into(),
+        handler_name: "platform_tenant_sms_upsert".into(),
         path_params: HashMap::from([
             ("slug".to_string(), slug.to_string()),
             ("environment".to_string(), ENV.to_string()),
-        ]),
-        query_params: HashMap::new(),
+        ])
+        .into(),
+        query_params: Default::default(),
         data,
         jwt_claims: None,
     };
@@ -124,13 +125,14 @@ fn connect_body(slug: &str) -> SmsUpsertRequest {
 fn get(slug: &str) -> (u16, serde_json::Value) {
     let req = TypedHandlerRequest {
         method: Method::GET,
-        path: format!("/platform/tenants/{slug}/sms/{ENV}"),
-        handler_name: "platform_tenant_sms_get".to_string(),
+        path: format!("/platform/tenants/{slug}/sms/{ENV}").into(),
+        handler_name: "platform_tenant_sms_get".into(),
         path_params: HashMap::from([
             ("slug".to_string(), slug.to_string()),
             ("environment".to_string(), ENV.to_string()),
-        ]),
-        query_params: HashMap::new(),
+        ])
+        .into(),
+        query_params: Default::default(),
         data: SmsGetRequest {
             slug: slug.to_string(),
             environment: ENV.to_string(),
@@ -144,13 +146,14 @@ fn get(slug: &str) -> (u16, serde_json::Value) {
 fn revoke(slug: &str) -> (u16, serde_json::Value) {
     let req = TypedHandlerRequest {
         method: Method::DELETE,
-        path: format!("/platform/tenants/{slug}/sms/{ENV}"),
-        handler_name: "platform_tenant_sms_revoke".to_string(),
+        path: format!("/platform/tenants/{slug}/sms/{ENV}").into(),
+        handler_name: "platform_tenant_sms_revoke".into(),
         path_params: HashMap::from([
             ("slug".to_string(), slug.to_string()),
             ("environment".to_string(), ENV.to_string()),
-        ]),
-        query_params: HashMap::new(),
+        ])
+        .into(),
+        query_params: Default::default(),
         data: SmsRevokeRequest {
             slug: slug.to_string(),
             environment: ENV.to_string(),

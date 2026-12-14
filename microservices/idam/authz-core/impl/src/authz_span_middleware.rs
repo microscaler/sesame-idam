@@ -30,7 +30,7 @@ impl AuthzSpanMiddleware {
 
 impl Middleware for AuthzSpanMiddleware {
     fn before(&self, req: &HandlerRequest) -> Option<HandlerResponse> {
-        tracing::debug!(route = req.path, method = %req.method, "authz request started");
+        tracing::debug!(route = %req.path, method = %req.method, "authz request started");
         None
     }
 
@@ -46,7 +46,7 @@ impl Middleware for AuthzSpanMiddleware {
             parent: None,
             tracing::Level::INFO,
             "authz.request",
-            route = req.path,
+            route = %req.path,
             method = %req.method,
             result = if allowed { "allowed" } else { "denied" },
             status = tracing::field::Empty
@@ -56,7 +56,7 @@ impl Middleware for AuthzSpanMiddleware {
         }
 
         tracing::debug!(
-            route = req.path,
+            route = %req.path,
             method = %req.method,
             status,
             result = if allowed { "allowed" } else { "denied" },

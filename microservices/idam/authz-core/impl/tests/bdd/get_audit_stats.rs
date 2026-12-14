@@ -20,10 +20,10 @@ fn get_audit_stats_returns_valid_response() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/stats".to_string(),
-        handler_name: "get_audit_stats".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/stats".into(),
+        handler_name: "get_audit_stats".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -57,10 +57,10 @@ fn response_total_is_integer() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/stats".to_string(),
-        handler_name: "get_audit_stats".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/stats".into(),
+        handler_name: "get_audit_stats".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -96,10 +96,10 @@ fn response_by_type_is_object() {
 
     let typed_req = TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/stats".to_string(),
-        handler_name: "get_audit_stats".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/stats".into(),
+        handler_name: "get_audit_stats".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: request_data,
         jwt_claims: None,
     };

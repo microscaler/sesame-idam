@@ -195,15 +195,16 @@ impl AuthError {
 
         // Build headers
         let mut headers = HeaderVec::new();
-        headers.push((Arc::from("Content-Type"), "application/json".to_string()));
+        headers.push((Arc::from("Content-Type"), "application/json".into()));
         headers.push((
             Arc::from("WWW-Authenticate"),
             format!(
                 "Bearer error=\"stale_auth_token\", retry_after={}",
                 retry_after
-            ),
+            )
+            .into(),
         ));
-        headers.push((Arc::from("Retry-After"), retry_after.to_string()));
+        headers.push((Arc::from("Retry-After"), retry_after.to_string().into()));
 
         HandlerResponse {
             sse: None,

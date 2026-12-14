@@ -435,7 +435,7 @@ impl RateLimitMiddleware {
             Ok(remaining) => {
                 // Log rate limit info at debug level (per-request, not for production).
                 tracing::debug!(
-                    path = req.path,
+                    path = %req.path,
                     remaining = remaining,
                     "Rate limit check passed"
                 );
@@ -446,9 +446,12 @@ impl RateLimitMiddleware {
                 let mut headers = brrtrouter::dispatcher::HeaderVec::new();
                 headers.push((
                     std::sync::Arc::from("content-type"),
-                    "application/json".to_string(),
+                    "application/json".into(),
                 ));
-                headers.push((std::sync::Arc::from("retry-after"), retry_after.to_string()));
+                headers.push((
+                    std::sync::Arc::from("retry-after"),
+                    retry_after.to_string().into(),
+                ));
 
                 let body = serde_json::json!({
                     "error": "Too Many Requests",
@@ -569,8 +572,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/.well-known/jwks.json".to_string(),
-            handler_name: "jwks".to_string(),
+            path: "/.well-known/jwks.json".into(),
+            handler_name: "jwks".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers: brrtrouter::dispatcher::HeaderVec::default(),
@@ -588,14 +591,14 @@ mod tests {
     #[test]
     fn test_get_key_jwks_with_tenant() {
         let mut headers = brrtrouter::dispatcher::HeaderVec::new();
-        headers.push((std::sync::Arc::from("x-tenant-id"), "acme".to_string()));
+        headers.push((std::sync::Arc::from("x-tenant-id"), "acme".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/.well-known/jwks.json".to_string(),
-            handler_name: "jwks".to_string(),
+            path: "/.well-known/jwks.json".into(),
+            handler_name: "jwks".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers,
@@ -617,8 +620,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/api/v1/users".to_string(),
-            handler_name: "users_me_get".to_string(),
+            path: "/api/v1/users".into(),
+            handler_name: "users_me_get".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers: brrtrouter::dispatcher::HeaderVec::default(),
@@ -645,14 +648,14 @@ mod tests {
         };
         let middleware = RateLimitMiddleware::new(Some(&section));
         let mut headers = brrtrouter::dispatcher::HeaderVec::new();
-        headers.push((std::sync::Arc::from("x-tenant-id"), "test".to_string()));
+        headers.push((std::sync::Arc::from("x-tenant-id"), "test".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/.well-known/jwks.json".to_string(),
-            handler_name: "jwks".to_string(),
+            path: "/.well-known/jwks.json".into(),
+            handler_name: "jwks".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers,
@@ -681,17 +684,14 @@ mod tests {
         };
         let middleware = RateLimitMiddleware::new(Some(&section));
         let mut headers = brrtrouter::dispatcher::HeaderVec::new();
-        headers.push((
-            std::sync::Arc::from("x-tenant-id"),
-            "limit-test".to_string(),
-        ));
+        headers.push((std::sync::Arc::from("x-tenant-id"), "limit-test".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: "/.well-known/jwks.json".to_string(),
-            handler_name: "jwks".to_string(),
+            path: "/.well-known/jwks.json".into(),
+            handler_name: "jwks".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers,
@@ -729,7 +729,7 @@ mod tests {
 
         // Tenant A: first request passes.
         let mut headers_a = brrtrouter::dispatcher::HeaderVec::new();
-        headers_a.push((std::sync::Arc::from("x-tenant-id"), "tenant-a".to_string()));
+        headers_a.push((std::sync::Arc::from("x-tenant-id"), "tenant-a".into()));
         let req_a = make_req(&headers_a, "/.well-known/jwks.json");
         assert!(middleware.before(&req_a).is_none());
 
@@ -739,7 +739,7 @@ mod tests {
 
         // Tenant B: first request should pass (separate bucket).
         let mut headers_b = brrtrouter::dispatcher::HeaderVec::new();
-        headers_b.push((std::sync::Arc::from("x-tenant-id"), "tenant-b".to_string()));
+        headers_b.push((std::sync::Arc::from("x-tenant-id"), "tenant-b".into()));
         let req_b = make_req(&headers_b, "/.well-known/jwks.json");
         assert!(middleware.before(&req_b).is_none());
     }
@@ -872,7 +872,7 @@ rate_limit:
 
         // Exhaust JWKS limit.
         let mut headers = brrtrouter::dispatcher::HeaderVec::new();
-        headers.push((std::sync::Arc::from("x-tenant-id"), "x".to_string()));
+        headers.push((std::sync::Arc::from("x-tenant-id"), "x".into()));
         let req_jwks1 = make_req(&headers, "/.well-known/jwks.json");
         assert!(middleware.before(&req_jwks1).is_none());
         let req_jwks2 = make_req(&headers, "/.well-known/jwks.json");
@@ -896,8 +896,8 @@ rate_limit:
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: http::Method::GET,
-            path: path.to_string(),
-            handler_name: "test".to_string(),
+            path: path.to_string().into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::default(),
             query_params: brrtrouter::router::ParamVec::default(),
             headers: headers.clone(),

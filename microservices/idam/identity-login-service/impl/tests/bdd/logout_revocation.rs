@@ -33,10 +33,10 @@ fn redis_conn() -> redis::Connection {
 fn logout_request(jti: &str, exp: u64) -> TypedHandlerRequest<LogoutRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/logout".to_string(),
-        handler_name: "auth_logout".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/logout".into(),
+        handler_name: "auth_logout".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LogoutRequest {
             refresh_token: None,
             x_tenant_id: Some(TEST_TENANT.to_string()),
@@ -52,13 +52,13 @@ fn logout_request(jti: &str, exp: u64) -> TypedHandlerRequest<LogoutRequest> {
 
 fn logout_http_request(jti: &str, exp: u64) -> HandlerRequest {
     let mut headers = HeaderVec::new();
-    headers.push((Arc::from("x-tenant-id"), TEST_TENANT.to_string()));
+    headers.push((Arc::from("x-tenant-id"), TEST_TENANT.to_string().into()));
     HandlerRequest {
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method: Method::POST,
-        path: "/auth/logout".to_string(),
-        handler_name: "auth_logout".to_string(),
+        path: "/auth/logout".into(),
+        handler_name: "auth_logout".into(),
         path_params: ParamVec::new(),
         query_params: ParamVec::new(),
         raw_query: None,

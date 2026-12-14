@@ -162,10 +162,10 @@ fn unique_email(prefix: &str) -> String {
 fn register(email: &str) {
     let resp = auth_register::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -184,10 +184,10 @@ fn register(email: &str) {
 fn forgot(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     auth_forgot_password::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/password/forgot".to_string(),
-        handler_name: "auth_forgot_password".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/password/forgot".into(),
+        handler_name: "auth_forgot_password".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: ForgotReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -200,10 +200,10 @@ fn forgot(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
 fn reset(token: &str, new_password: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     auth_reset_password::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/password/reset".to_string(),
-        handler_name: "auth_reset_password".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/password/reset".into(),
+        handler_name: "auth_reset_password".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: ResetReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             new_password: new_password.to_string(),
@@ -217,10 +217,10 @@ fn reset(token: &str, new_password: &str) -> brrtrouter::typed::HttpJson<serde_j
 fn login(email: &str, password: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     auth_login::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),

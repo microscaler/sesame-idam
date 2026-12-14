@@ -11,10 +11,10 @@ fn make_request(
 ) -> TypedHandlerRequest<Request> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/search".to_string(),
-        handler_name: "search_audit_events".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/search".into(),
+        handler_name: "search_audit_events".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),

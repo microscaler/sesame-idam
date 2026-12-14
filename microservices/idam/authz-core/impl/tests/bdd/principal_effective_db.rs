@@ -80,10 +80,10 @@ fn make_request_with_app(
 ) -> TypedHandlerRequest<Request> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/principals/effective".to_string(),
-        handler_name: "principal_effective".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/effective".into(),
+        handler_name: "principal_effective".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: user_id.to_string(),
             tenant_id: tenant_id.to_string(),

@@ -12,10 +12,10 @@ fn make_request(
 ) -> TypedHandlerRequest<Request> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/audit/events/retention".to_string(),
-        handler_name: "create_retention_policy".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/audit/events/retention".into(),
+        handler_name: "create_retention_policy".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
             event_type: event_type.to_string(),

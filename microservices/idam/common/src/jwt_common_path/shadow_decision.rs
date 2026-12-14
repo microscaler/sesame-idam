@@ -395,7 +395,7 @@ use super::auth_decision::AuthError;
         }
         HandlerRequest {
             method: method.to_string(),
-            path: path.to_string(),
+            path: path.to_string().into(),
             query_params: HashMap::new(),
             headers,
             body: None,

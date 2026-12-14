@@ -26,10 +26,10 @@ fn make_auth_request(
 ) -> TypedHandlerRequest<AuthReq> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/authorize".to_string(),
-        handler_name: "authorize".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/authorize".into(),
+        handler_name: "authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AuthReq {
             user_id: user_id.into(),
             action: action.to_string(),
@@ -47,10 +47,10 @@ fn make_auth_request(
 fn make_effective_request(user_id: impl Into<String>) -> TypedHandlerRequest<EffectiveReq> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/principals/effective".to_string(),
-        handler_name: "principal_effective".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/effective".into(),
+        handler_name: "principal_effective".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: EffectiveReq {
             user_id: user_id.into(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -70,10 +70,10 @@ fn make_attr_request(
 ) -> TypedHandlerRequest<AttrReq> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/principals/attributes".to_string(),
-        handler_name: "set_principal_attribute".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/attributes".into(),
+        handler_name: "set_principal_attribute".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AttrReq {
             user_id: user_id.into(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -89,10 +89,10 @@ fn make_attr_request(
 fn make_role_request(user_id: impl Into<String>, role: &str) -> TypedHandlerRequest<RoleReq> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "assign_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "assign_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RoleReq {
             user_id: user_id.into(),
             tenant_id: None,
@@ -109,10 +109,10 @@ fn make_role_request(user_id: impl Into<String>, role: &str) -> TypedHandlerRequ
 fn make_revoke_request(user_id: impl Into<String>, role: &str) -> TypedHandlerRequest<RevokeReq> {
     TypedHandlerRequest {
         method: Method::DELETE,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "revoke_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "revoke_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RevokeReq {
             user_id: user_id.into(),
             app_id: None,

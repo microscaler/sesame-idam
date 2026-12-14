@@ -105,10 +105,10 @@ pub(crate) fn unique_email(prefix: &str) -> String {
 fn register_request(email: &str, password: &str) -> TypedHandlerRequest<RegisterRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -126,10 +126,10 @@ fn register_request(email: &str, password: &str) -> TypedHandlerRequest<Register
 fn login_request(email: &str, password: &str) -> TypedHandlerRequest<LoginRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -147,10 +147,10 @@ fn refresh_request(
 {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/session/refresh".to_string(),
-        handler_name: "auth_refresh".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/session/refresh".into(),
+        handler_name: "auth_refresh".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: sesame_idam_identity_session_service_gen::handlers::auth_refresh::Request {
             refresh_token: refresh_token.to_string(),
             x_tenant_id: TEST_TENANT.to_string(),
@@ -162,10 +162,10 @@ fn refresh_request(
 fn logout_request(refresh_token: &str) -> TypedHandlerRequest<LogoutRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/logout".to_string(),
-        handler_name: "auth_logout".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/logout".into(),
+        handler_name: "auth_logout".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LogoutRequest {
             refresh_token: Some(refresh_token.to_string()),
             x_tenant_id: Some(TEST_TENANT.to_string()),
@@ -192,13 +192,13 @@ fn userinfo_request(access_token: &str) -> HandlerRequest {
     let tenant = payload["tenant_id"].as_str().expect("tenant_id claim");
     let (tx, _rx) = may::sync::mpsc::channel();
     let mut headers = HeaderVec::new();
-    headers.push((Arc::from("x-tenant-id"), tenant.to_string()));
+    headers.push((Arc::from("x-tenant-id"), tenant.to_string().into()));
     HandlerRequest {
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method: Method::GET,
-        path: "/identity/userinfo".to_string(),
-        handler_name: "oauth_userinfo".to_string(),
+        path: "/identity/userinfo".into(),
+        handler_name: "oauth_userinfo".into(),
         path_params: ParamVec::new(),
         query_params: ParamVec::new(),
         raw_query: None,

@@ -86,10 +86,10 @@ fn register_request(
 ) -> TypedHandlerRequest<RegisterRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -112,10 +112,10 @@ fn login_request(
 ) -> TypedHandlerRequest<LoginRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -152,10 +152,10 @@ fn register_then_login_without_tenant_header() {
 
     let resp = auth_register::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.clone(),

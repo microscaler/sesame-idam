@@ -155,10 +155,10 @@ impl JwtAuthMiddleware {
     }
 
     /// Helper to find a header value from the request headers list.
-    fn get_header_value(headers: &[(std::sync::Arc<str>, String)], name: &str) -> Option<String> {
+    fn get_header_value(headers: &brrtrouter::dispatcher::HeaderVec, name: &str) -> Option<String> {
         for (key, value) in headers {
             if key.eq_ignore_ascii_case(name) {
-                return Some(value.clone());
+                return Some(value.to_string());
             }
         }
         None
@@ -218,7 +218,7 @@ impl Middleware for JwtAuthMiddleware {
                         status,
                         headers: smallvec::smallvec![(
                             std::sync::Arc::from("Content-Type"),
-                            "application/json".to_string()
+                            "application/json".into()
                         )],
                         body,
                         sse: None,
@@ -237,7 +237,7 @@ impl Middleware for JwtAuthMiddleware {
                     status,
                     headers: smallvec::smallvec![(
                         std::sync::Arc::from("Content-Type"),
-                        "application/json".to_string()
+                        "application/json".into()
                     )],
                     body,
                     sse: None,
@@ -347,10 +347,13 @@ mod tests {
         let mut headers = HeaderVec::new();
         headers.push((
             std::sync::Arc::from("Authorization"),
-            format!("Bearer {token}"),
+            format!("Bearer {token}").into(),
         ));
         if !tenant_id.is_empty() {
-            headers.push((std::sync::Arc::from("X-Tenant-ID"), tenant_id.to_string()));
+            headers.push((
+                std::sync::Arc::from("X-Tenant-ID"),
+                tenant_id.to_string().into(),
+            ));
         }
         use brrtrouter::ids::RequestId;
         use brrtrouter::router::ParamVec;
@@ -359,8 +362,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: RequestId::new(),
             method: method.parse::<Method>().unwrap_or(Method::GET),
-            path: path.to_string(),
-            handler_name: "test".to_string(),
+            path: path.to_string().into(),
+            handler_name: "test".into(),
             path_params: ParamVec::new(),
             query_params: ParamVec::new(),
             headers,
@@ -382,8 +385,8 @@ mod tests {
             span: tracing::Span::none(),
             request_id: RequestId::new(),
             method: method.parse::<Method>().unwrap_or(Method::GET),
-            path: path.to_string(),
-            handler_name: "test".to_string(),
+            path: path.to_string().into(),
+            handler_name: "test".into(),
             path_params: ParamVec::new(),
             query_params: ParamVec::new(),
             headers: HeaderVec::new(),
@@ -527,16 +530,16 @@ mod tests {
         let mut headers = HeaderVec::new();
         headers.push((
             std::sync::Arc::from("Authorization"),
-            "Basic dXNlcjpwYXNz".to_string(),
+            "Basic dXNlcjpwYXNz".into(),
         ));
-        headers.push((std::sync::Arc::from("X-Tenant-ID"), "tenant-a".to_string()));
+        headers.push((std::sync::Arc::from("X-Tenant-ID"), "tenant-a".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: "GET".parse().unwrap(),
-            path: "/admin/users/me".to_string(),
-            handler_name: "test".to_string(),
+            path: "/admin/users/me".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers,
@@ -557,16 +560,16 @@ mod tests {
         let mut headers = HeaderVec::new();
         headers.push((
             std::sync::Arc::from("Authorization"),
-            "Bearer not-a-real-token".to_string(),
+            "Bearer not-a-real-token".into(),
         ));
-        headers.push((std::sync::Arc::from("X-Tenant-ID"), "tenant-a".to_string()));
+        headers.push((std::sync::Arc::from("X-Tenant-ID"), "tenant-a".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: "GET".parse().unwrap(),
-            path: "/admin/users/me".to_string(),
-            handler_name: "test".to_string(),
+            path: "/admin/users/me".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers,
@@ -590,15 +593,15 @@ mod tests {
         let token = format!("{header}.{empty_payload}.sig");
         use brrtrouter::dispatcher::HeaderVec;
         let mut headers = HeaderVec::new();
-        headers.push(("Authorization".into(), format!("Bearer {token}")));
-        headers.push(("X-Tenant-ID".into(), "tenant-a".to_string()));
+        headers.push(("Authorization".into(), format!("Bearer {token}").into()));
+        headers.push(("X-Tenant-ID".into(), "tenant-a".into()));
         let req = HandlerRequest {
             raw_query: None,
             span: tracing::Span::none(),
             request_id: brrtrouter::ids::RequestId::new(),
             method: "GET".parse().unwrap(),
-            path: "/admin/users/me".to_string(),
-            handler_name: "test".to_string(),
+            path: "/admin/users/me".into(),
+            handler_name: "test".into(),
             path_params: brrtrouter::router::ParamVec::new(),
             query_params: brrtrouter::router::ParamVec::new(),
             headers,

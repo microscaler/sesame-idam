@@ -21,10 +21,10 @@ const TEST_TENANT: &str = "bdd-signup-validate-tenant";
 fn validate_request(client_id: &str, email: Option<&str>) -> TypedHandlerRequest<ValidateRequest> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: "/auth/signup/validate".to_string(),
-        handler_name: "signup_validate".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/signup/validate".into(),
+        handler_name: "signup_validate".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: ValidateRequest {
             client_id: client_id.to_string(),
             x_tenant_id: None,
@@ -42,10 +42,10 @@ fn register_request(
 ) -> TypedHandlerRequest<RegisterRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),

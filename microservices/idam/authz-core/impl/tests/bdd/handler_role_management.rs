@@ -36,10 +36,10 @@ fn given_valid_assign_request() {
 fn when_assign_valid() {
     let req = TypedHandlerRequest::<AssignRequest> {
         method: Method::POST,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "assign_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "assign_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AssignRequest {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -91,10 +91,10 @@ fn given_assign_with_expiry() {
 fn when_assign_with_expiry() {
     let req = TypedHandlerRequest::<AssignRequest> {
         method: Method::POST,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "assign_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "assign_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: AssignRequest {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
@@ -131,10 +131,10 @@ fn given_valid_revoke_request() {
 fn when_revoke_valid() {
     let req = TypedHandlerRequest::<RevokeRequest> {
         method: Method::DELETE,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "revoke_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "revoke_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RevokeRequest {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             app_id: "33333333-8a2d-4c41-8b4b-ae43ce79a494".to_string(),
@@ -163,10 +163,10 @@ fn given_revoke_with_org() {
 fn when_revoke_with_org() {
     let req = TypedHandlerRequest::<RevokeRequest> {
         method: Method::DELETE,
-        path: "/authz/principals/roles".to_string(),
-        handler_name: "revoke_principal_role".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/roles".into(),
+        handler_name: "revoke_principal_role".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RevokeRequest {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             app_id: "33333333-8a2d-4c41-8b4b-ae43ce79a494".to_string(),
