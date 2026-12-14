@@ -142,7 +142,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: BRRTRouter rev
         id: rev
-        run: echo "rev=$(grep -m1 '^brrtrouter = ' microservices/Cargo.toml | grep -o '[0-9a-f]\{40\}')" >> "$GITHUB_OUTPUT"
+        # The pin in microservices/Cargo.toml: a release tag (tag = "vX.Y.Z") or a commit (rev = "<sha>").
+        # Fails when neither is found, rather than falling back to BRRTRouter's default branch.
+        run: |
+          line=$(grep -m1 '^brrtrouter = ' microservices/Cargo.toml || true)
+          ref=$(printf '%s\n' "$line" | sed -n 's/.* tag = "\([^"]*\)".*/\1/p')
+          [ -n "$ref" ] || ref=$(printf '%s\n' "$line" | grep -o '[0-9a-f]\{40\}' || true)
+          test -n "$ref" || { echo "::error::no BRRTRouter tag or rev in microservices/Cargo.toml"; exit 1; }
+          echo "rev=$ref" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         with:
           path: ~/.cache/brrtrouter-gen
@@ -165,7 +172,14 @@ jobs:
           path: sesame-idam
       - name: BRRTRouter rev
         id: rev
-        run: echo "rev=$(grep -m1 '^brrtrouter = ' sesame-idam/microservices/Cargo.toml | grep -o '[0-9a-f]\{40\}')" >> "$GITHUB_OUTPUT"
+        # The pin in microservices/Cargo.toml: a release tag (tag = "vX.Y.Z") or a commit (rev = "<sha>").
+        # Fails when neither is found, rather than falling back to BRRTRouter's default branch.
+        run: |
+          line=$(grep -m1 '^brrtrouter = ' sesame-idam/microservices/Cargo.toml || true)
+          ref=$(printf '%s\n' "$line" | sed -n 's/.* tag = "\([^"]*\)".*/\1/p')
+          [ -n "$ref" ] || ref=$(printf '%s\n' "$line" | grep -o '[0-9a-f]\{40\}' || true)
+          test -n "$ref" || { echo "::error::no BRRTRouter tag or rev in sesame-idam/microservices/Cargo.toml"; exit 1; }
+          echo "rev=$ref" >> "$GITHUB_OUTPUT"
       # `just gen` runs brrtrouter-gen from ../BRRTRouter, so check it out as the sibling, at the pinned rev.
       - uses: actions/checkout@v7
         with:

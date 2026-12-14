@@ -6,17 +6,27 @@
 #   scripts/check-spec-lint.sh                 # the live specs below
 #   scripts/check-spec-lint.sh path/a.yaml ... # just these
 #
-# brrtrouter-gen is installed once per rev (unless BRRTROUTER_GEN names a binary) under ${BRRTROUTER_GEN_CACHE:-$HOME/.cache/brrtrouter-gen}/<rev>.
+# brrtrouter-gen is installed once per pin (unless BRRTROUTER_GEN names a binary) under
+# ${BRRTROUTER_GEN_CACHE:-$HOME/.cache/brrtrouter-gen}/<tag or rev>. The pin is microservices/Cargo.toml's
+# `brrtrouter = { git = ..., tag = "vX.Y.Z" }` (a release) or `rev = "<sha>"`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-REV=$(sed -n 's/^brrtrouter = { git = "https:\/\/github.com\/microscaler\/BRRTRouter.git", rev = "\([0-9a-f]*\)".*/\1/p' microservices/Cargo.toml | head -1)
-test -n "$REV" || { echo "no BRRTRouter rev in microservices/Cargo.toml"; exit 1; }
-ROOT="${BRRTROUTER_GEN_CACHE:-$HOME/.cache/brrtrouter-gen}/$REV"
+LINE=$(grep -m1 '^brrtrouter = { git = "https://github.com/microscaler/BRRTRouter.git"' microservices/Cargo.toml || true)
+TAG=$(printf '%s\n' "$LINE" | sed -n 's/.* tag = "\([^"]*\)".*/\1/p')
+REV=$(printf '%s\n' "$LINE" | sed -n 's/.* rev = "\([0-9a-f]*\)".*/\1/p')
+if [ -n "$TAG" ]; then
+  PIN=$TAG; PIN_ARGS=(--tag "$TAG")
+elif [ -n "$REV" ]; then
+  PIN=$REV; PIN_ARGS=(--rev "$REV")
+else
+  echo "no BRRTRouter tag or rev in microservices/Cargo.toml"; exit 1
+fi
+ROOT="${BRRTROUTER_GEN_CACHE:-$HOME/.cache/brrtrouter-gen}/$PIN"
 GEN="${BRRTROUTER_GEN:-$ROOT/bin/brrtrouter-gen}"  # BRRTROUTER_GEN: use a local build instead
 if [ ! -x "$GEN" ]; then
-  echo "installing brrtrouter-gen at BRRTRouter $REV"
-  cargo install --quiet --locked --git https://github.com/microscaler/BRRTRouter.git --rev "$REV" \
+  echo "installing brrtrouter-gen at BRRTRouter $PIN"
+  cargo install --quiet --locked --git https://github.com/microscaler/BRRTRouter.git "${PIN_ARGS[@]}" \
     --bin brrtrouter-gen --root "$ROOT" brrtrouter
 fi
 
