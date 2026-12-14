@@ -35,5 +35,5 @@ sesame-saml-verifier = { path = "core" }
 
 [patch.crates-io]
 # may fork master (same as microservices/Cargo.toml).
-may = { git = "https://github.com/microscaler/may.git", rev = "131c69308cc6058b36c05954ebbaa7da5760d590" }
+may = { git = "https://github.com/microscaler/may.git", rev = "68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7" }
 may_minihttp = { git = "https://github.com/microscaler/may_minihttp.git", branch = "integration/microscaler-fork" }

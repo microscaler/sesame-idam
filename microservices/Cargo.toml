@@ -107,7 +107,7 @@ sea-query = { version = "1.0.2", features = ["with-json", "with-chrono", "with-u
 # Patch crates.io may_minihttp → merged microscaler integration branch.
 [patch.crates-io]
 # may fork master: sub-millisecond timeouts honoured (no rounding to 0 / busy spin), recv_timeout.
-may = { git = "https://github.com/microscaler/may.git", rev = "131c69308cc6058b36c05954ebbaa7da5760d590" }
+may = { git = "https://github.com/microscaler/may.git", rev = "68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7" }
 # sea-query 1.0.2 emits a bounded window-frame offset with no separator
 # ("$1PRECEDING") that Postgres rejects; the fix + regression tests live on
 # the microscaler fork (still version 1.0.2; PR to SeaQL pending). Aligns

@@ -2195,7 +2195,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 [[package]]
 name = "may"
 version = "0.3.51"
-source = "git+https://github.com/microscaler/may.git?rev=131c69308cc6058b36c05954ebbaa7da5760d590#131c69308cc6058b36c05954ebbaa7da5760d590"
+source = "git+https://github.com/microscaler/may.git?rev=68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7#68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7"
 dependencies = [
  "cfg-if",
  "core_affinity",
@@ -2238,7 +2238,7 @@ dependencies = [
 [[package]]
 name = "may_queue"
 version = "0.1.24"
-source = "git+https://github.com/microscaler/may.git?rev=131c69308cc6058b36c05954ebbaa7da5760d590#131c69308cc6058b36c05954ebbaa7da5760d590"
+source = "git+https://github.com/microscaler/may.git?rev=68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7#68c73f2b9077f1cf35aa2ca487c8ba9f153da5d7"
 dependencies = [
  "crossbeam-utils",
  "rustversion",
