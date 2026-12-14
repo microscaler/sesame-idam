@@ -79,10 +79,10 @@ fn raw_client() -> may_postgres::Client {
 fn typed<T>(handler_name: &str, data: T) -> TypedHandlerRequest<T> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: format!("/admin/users/{handler_name}"),
-        handler_name: handler_name.to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: format!("/admin/users/{handler_name}").into(),
+        handler_name: handler_name.to_string().into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data,
         // A tenant administrator of the test tenant: the admin endpoints require one (sesame_common::tenant_admin).
         jwt_claims: Some(serde_json::json!({

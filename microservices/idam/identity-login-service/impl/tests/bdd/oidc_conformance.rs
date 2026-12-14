@@ -111,10 +111,10 @@ fn authorize_from_valid(
 fn handle_authorize(req: AuthorizeRequest) -> OauthAuthorizeOutcome {
     oauth_authorize::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/oauth/authorize".to_string(),
-        handler_name: "oauth_authorize".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/authorize".into(),
+        handler_name: "oauth_authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: req,
         jwt_claims: None,
     })
@@ -325,10 +325,10 @@ fn handle_token(
 
     oauth_token::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/oauth/token".to_string(),
-        handler_name: "oauth_token".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/oauth/token".into(),
+        handler_name: "oauth_token".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: TokenRequest {
             client_id: Some(client_id.into()),
             client_secret: None,

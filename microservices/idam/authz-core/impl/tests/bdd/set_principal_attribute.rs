@@ -33,10 +33,10 @@ fn make_set_attribute_request() -> TypedHandlerRequest<AttrReq> {
     };
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/authz/principals/attributes".to_string(),
-        handler_name: "set_principal_attribute".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/principals/attributes".into(),
+        handler_name: "set_principal_attribute".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data,
         jwt_claims: None,
     }

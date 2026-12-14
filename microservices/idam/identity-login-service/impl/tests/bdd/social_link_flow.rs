@@ -30,10 +30,10 @@ fn redis_available() -> bool {
 fn mint_tenant(slug: &str) {
     let res = platform_tenant_create::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/platform/tenants".to_string(),
-        handler_name: "platform_tenant_create".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/platform/tenants".into(),
+        handler_name: "platform_tenant_create".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "Social link BDD".to_string(),
@@ -58,10 +58,10 @@ fn claims(tenant: &str, user: uuid::Uuid, auth_age_secs: i64) -> Option<serde_js
 fn link(tenant: &str, user: uuid::Uuid, token: &str) -> (u16, serde_json::Value) {
     let res = social_link::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/social/link".to_string(),
-        handler_name: "social_link".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/auth/social/link".into(),
+        handler_name: "social_link".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LinkRequest {
             link_token: token.to_string(),
         },
@@ -73,10 +73,10 @@ fn link(tenant: &str, user: uuid::Uuid, token: &str) -> (u16, serde_json::Value)
 fn remove(tenant: &str, user: uuid::Uuid, auth_age_secs: i64) -> (u16, serde_json::Value) {
     let res = password_remove::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/password/remove".to_string(),
-        handler_name: "password_remove".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/auth/password/remove".into(),
+        handler_name: "password_remove".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RemoveRequest {},
         jwt_claims: claims(tenant, user, auth_age_secs),
     });

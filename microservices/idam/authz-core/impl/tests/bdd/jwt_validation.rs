@@ -77,15 +77,15 @@ fn make_request(
 ) -> HandlerRequest {
     let mut hv = HeaderVec::new();
     for (k, v) in headers {
-        hv.push((Arc::from(k), v.to_string()));
+        hv.push((Arc::from(k), v.to_string().into()));
     }
     HandlerRequest {
         raw_query: None,
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method,
-        path: format!("/authz/{handler_name}"),
-        handler_name: handler_name.to_string(),
+        path: format!("/authz/{handler_name}").into(),
+        handler_name: handler_name.to_string().into(),
         path_params: brrtrouter::router::ParamVec::default(),
         query_params: brrtrouter::router::ParamVec::default(),
         headers: hv,

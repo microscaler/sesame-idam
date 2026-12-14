@@ -107,15 +107,15 @@ fn me_request(
     let (tx, _rx) = may::sync::mpsc::channel();
     let mut headers = HeaderVec::new();
     if let Some(tenant) = header_tenant {
-        headers.push((Arc::from("x-tenant-id"), tenant.to_string()));
+        headers.push((Arc::from("x-tenant-id"), tenant.to_string().into()));
     }
     HandlerRequest {
         raw_query: None,
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method,
-        path: "/identity/me".to_string(),
-        handler_name: "users_me_get".to_string(),
+        path: "/identity/me".into(),
+        handler_name: "users_me_get".into(),
         path_params: ParamVec::new(),
         query_params: ParamVec::new(),
         headers,

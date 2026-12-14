@@ -64,13 +64,14 @@ fn social_request(
 ) -> TypedHandlerRequest<SocialRequest> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: format!("/auth/social/{provider}/login"),
-        handler_name: "social_login".to_string(),
+        path: format!("/auth/social/{provider}/login").into(),
+        handler_name: "social_login".into(),
         path_params: std::collections::HashMap::from([(
             "provider".to_string(),
             provider.to_string(),
-        )]),
-        query_params: std::collections::HashMap::new(),
+        )])
+        .into(),
+        query_params: Default::default(),
         data: SocialRequest {
             client_id: client_id.to_string(),
             x_tenant_id: tenant.map(str::to_string),

@@ -141,10 +141,10 @@ fn unique_email(prefix: &str) -> String {
 fn register(email: &str) {
     let resp = auth_register::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -163,10 +163,10 @@ fn register(email: &str) {
 fn request_otp(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     login_email_otp::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login/email-otp".to_string(),
-        handler_name: "login_email_otp".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login/email-otp".into(),
+        handler_name: "login_email_otp".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: OtpSendRequest {
             email: email.to_string(),
             x_tenant_id: Some(TEST_TENANT.to_string()),
@@ -178,10 +178,10 @@ fn request_otp(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
 fn request_magic_link(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     magic_link_send::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/magic-link".to_string(),
-        handler_name: "magic_link_send".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/magic-link".into(),
+        handler_name: "magic_link_send".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: MagicSendRequest {
             email: email.to_string(),
             x_tenant_id: Some(TEST_TENANT.to_string()),
@@ -193,10 +193,10 @@ fn request_magic_link(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Va
 fn verify_otp(email: &str, code: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     verify_email_otp::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/verify/email-otp".to_string(),
-        handler_name: "verify_email_otp".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/verify/email-otp".into(),
+        handler_name: "verify_email_otp".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: OtpVerifyRequest {
             code: code.to_string(),
             email: email.to_string(),
@@ -209,10 +209,10 @@ fn verify_otp(email: &str, code: &str) -> brrtrouter::typed::HttpJson<serde_json
 fn click_magic_link(token: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     magic_link_verify::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/verify-magic".to_string(),
-        handler_name: "magic_link_verify".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/verify-magic".into(),
+        handler_name: "magic_link_verify".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: MagicVerifyRequest {
             token: token.to_string(),
             x_tenant_id: Some(TEST_TENANT.to_string()),

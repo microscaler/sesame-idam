@@ -33,10 +33,10 @@ fn given_valid_auth_request() {
 fn when_authorize_valid() {
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/authorize".to_string(),
-        handler_name: "authorize".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/authorize".into(),
+        handler_name: "authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "1189c444-8a2d-4c41-8b4b-ae43ce79a492".to_string(),
             action: "read".to_string(),
@@ -101,10 +101,10 @@ fn when_authorize_disallowed() {
     // We verify the response shape is correct even for unusual inputs.
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/authorize".to_string(),
-        handler_name: "authorize".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/authorize".into(),
+        handler_name: "authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "victim-user".to_string(),
             action: "delete".to_string(),
@@ -158,10 +158,10 @@ fn given_request_with_tenant_id() {
 fn when_authorize_with_tenant() {
     let req = TypedHandlerRequest::<Request> {
         method: Method::POST,
-        path: "/authz/authorize".to_string(),
-        handler_name: "authorize".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/authz/authorize".into(),
+        handler_name: "authorize".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: Request {
             user_id: "tenant-specific-user".to_string(),
             action: "write".to_string(),

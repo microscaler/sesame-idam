@@ -236,10 +236,10 @@ fn capped_send_response_indistinguishable() {
 
     let request = |email: &str| TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login/email-otp".to_string(),
-        handler_name: "login_email_otp".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login/email-otp".into(),
+        handler_name: "login_email_otp".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: EmailOtpRequest {
             email: email.to_string(),
             x_tenant_id: Some(tenant.to_string()),

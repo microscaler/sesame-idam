@@ -58,10 +58,10 @@ fn db_available() -> bool {
 fn send_request(tenant: &str, phone: &str) -> TypedHandlerRequest<SmsMagicRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login/phone-magic-link".to_string(),
-        handler_name: "sms_magic_link_send".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login/phone-magic-link".into(),
+        handler_name: "sms_magic_link_send".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: SmsMagicRequest {
             phone: phone.to_string(),
             x_tenant_id: Some(tenant.to_string()),

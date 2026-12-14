@@ -19,15 +19,15 @@ use std::sync::Arc;
 fn make_request(path: &str, method: Method, headers: Vec<(&str, &str)>) -> HandlerRequest {
     let mut hv = HeaderVec::new();
     for (k, v) in headers {
-        hv.push((Arc::from(k), v.to_string()));
+        hv.push((Arc::from(k), v.to_string().into()));
     }
     HandlerRequest {
         raw_query: None,
         span: tracing::Span::none(),
         request_id: RequestId::new(),
         method,
-        path: path.to_string(),
-        handler_name: "jwks".to_string(),
+        path: path.to_string().into(),
+        handler_name: "jwks".into(),
         path_params: brrtrouter::router::ParamVec::default(),
         query_params: brrtrouter::router::ParamVec::default(),
         headers: hv,
@@ -53,12 +53,12 @@ fn invoke_jwks_request(req: HandlerRequest) -> HandlerResponse {
     let path_params: std::collections::HashMap<String, String> = req
         .path_params
         .iter()
-        .map(|(k, v)| (k.to_string(), v.clone()))
+        .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect();
     let query_params: std::collections::HashMap<String, String> = req
         .query_params
         .iter()
-        .map(|(k, v)| (k.to_string(), v.clone()))
+        .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect();
 
     // Request is `struct Request {}` — construct via serde_json
@@ -69,8 +69,8 @@ fn invoke_jwks_request(req: HandlerRequest) -> HandlerResponse {
         method,
         path,
         handler_name,
-        path_params,
-        query_params,
+        path_params: path_params.into(),
+        query_params: query_params.into(),
         data,
         jwt_claims: None,
     };

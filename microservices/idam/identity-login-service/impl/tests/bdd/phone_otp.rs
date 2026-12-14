@@ -93,10 +93,10 @@ fn seed_phone_user(phone: &str) -> String {
 fn send_request(phone: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     login_phone_otp::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login/phone-otp".to_string(),
-        handler_name: "login_phone_otp".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/login/phone-otp".into(),
+        handler_name: "login_phone_otp".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: SendReq {
             phone: phone.to_string(),
             x_tenant_id: Some(TENANT.to_string()),
@@ -108,10 +108,10 @@ fn send_request(phone: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
 fn verify_request(phone: &str, code: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
     verify_phone_otp::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/verify/phone-otp".to_string(),
-        handler_name: "verify_phone_otp".to_string(),
-        path_params: std::collections::HashMap::new(),
-        query_params: std::collections::HashMap::new(),
+        path: "/auth/verify/phone-otp".into(),
+        handler_name: "verify_phone_otp".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: VerifyReq {
             code: code.to_string(),
             phone: phone.to_string(),

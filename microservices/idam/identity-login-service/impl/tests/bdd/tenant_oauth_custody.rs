@@ -31,10 +31,10 @@ static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 fn mint_tenant(slug: &str) {
     let res = platform_tenant_create::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/platform/tenants".to_string(),
-        handler_name: "platform_tenant_create".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/platform/tenants".into(),
+        handler_name: "platform_tenant_create".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "OAuth custody BDD".to_string(),
@@ -62,10 +62,10 @@ fn put(
 ) -> (u16, serde_json::Value) {
     let res = tenant_oauth_set::handle(TypedHandlerRequest {
         method: Method::POST,
-        path: "/tenant/oauth/google".to_string(),
-        handler_name: "tenant_oauth_set".to_string(),
-        path_params: HashMap::from([("provider".to_string(), "google".to_string())]),
-        query_params: HashMap::new(),
+        path: "/tenant/oauth/google".into(),
+        handler_name: "tenant_oauth_set".into(),
+        path_params: HashMap::from([("provider".to_string(), "google".to_string())]).into(),
+        query_params: Default::default(),
         data: PutRequest {
             provider: "google".to_string(),
             client_id: "123-abc.apps.googleusercontent.com".to_string(),
@@ -81,10 +81,10 @@ fn put(
 fn get(tenant: &str) -> (u16, serde_json::Value) {
     let res = tenant_oauth_get::handle(TypedHandlerRequest {
         method: Method::GET,
-        path: "/tenant/oauth/google".to_string(),
-        handler_name: "tenant_oauth_get".to_string(),
-        path_params: HashMap::from([("provider".to_string(), "google".to_string())]),
-        query_params: HashMap::new(),
+        path: "/tenant/oauth/google".into(),
+        handler_name: "tenant_oauth_get".into(),
+        path_params: HashMap::from([("provider".to_string(), "google".to_string())]).into(),
+        query_params: Default::default(),
         data: GetRequest {
             provider: "google".to_string(),
         },

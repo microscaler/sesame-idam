@@ -29,9 +29,9 @@ impl Middleware for JwksHeadersMiddleware {
         // Use ends_with for prefix safety (handles /, /v1/, /api/v1/, etc.)
         // and prevents false positives (e.g. ".well-known/jwks.json.bak")
         if req.path.ends_with("/.well-known/jwks.json") {
-            res.set_header("Cache-Control", CACHE_CONTROL.to_string());
-            res.set_header("X-Content-Type-Options", X_CONTENT_TYPE_OPTIONS.to_string());
-            res.set_header("Vary", VARY.to_string());
+            res.set_header("Cache-Control", CACHE_CONTROL);
+            res.set_header("X-Content-Type-Options", X_CONTENT_TYPE_OPTIONS);
+            res.set_header("Vary", VARY);
         }
     }
 }

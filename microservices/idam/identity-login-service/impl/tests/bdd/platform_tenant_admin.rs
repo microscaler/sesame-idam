@@ -80,10 +80,10 @@ fn unique_slug(prefix: &str) -> String {
 fn create_request(slug: &str, display_name: &str) -> TypedHandlerRequest<CreateRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/platform/tenants".to_string(),
-        handler_name: "platform_tenant_create".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/platform/tenants".into(),
+        handler_name: "platform_tenant_create".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: display_name.to_string(),
@@ -97,10 +97,10 @@ fn create_request(slug: &str, display_name: &str) -> TypedHandlerRequest<CreateR
 fn get_request(slug: &str) -> TypedHandlerRequest<GetRequest> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: format!("/platform/tenants/{slug}"),
-        handler_name: "platform_tenant_get".to_string(),
-        path_params: HashMap::from([("slug".to_string(), slug.to_string())]),
-        query_params: HashMap::new(),
+        path: format!("/platform/tenants/{slug}").into(),
+        handler_name: "platform_tenant_get".into(),
+        path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
+        query_params: Default::default(),
         data: GetRequest {
             slug: slug.to_string(),
         },
@@ -111,10 +111,10 @@ fn get_request(slug: &str) -> TypedHandlerRequest<GetRequest> {
 fn status_patch_request(slug: &str, status: &str) -> TypedHandlerRequest<StatusPatchRequest> {
     TypedHandlerRequest {
         method: Method::PATCH,
-        path: format!("/platform/tenants/{slug}/status"),
-        handler_name: "platform_tenant_status_patch".to_string(),
-        path_params: HashMap::from([("slug".to_string(), slug.to_string())]),
-        query_params: HashMap::new(),
+        path: format!("/platform/tenants/{slug}/status").into(),
+        handler_name: "platform_tenant_status_patch".into(),
+        path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
+        query_params: Default::default(),
         data: StatusPatchRequest {
             slug: slug.to_string(),
             status: status.to_string(),
@@ -126,13 +126,14 @@ fn status_patch_request(slug: &str, status: &str) -> TypedHandlerRequest<StatusP
 fn oauth_upsert_request(slug: &str) -> TypedHandlerRequest<OauthUpsertRequest> {
     TypedHandlerRequest {
         method: Method::PUT,
-        path: format!("/platform/tenants/{slug}/oauth/google"),
-        handler_name: "platform_tenant_oauth_upsert".to_string(),
+        path: format!("/platform/tenants/{slug}/oauth/google").into(),
+        handler_name: "platform_tenant_oauth_upsert".into(),
         path_params: HashMap::from([
             ("slug".to_string(), slug.to_string()),
             ("provider".to_string(), "google".to_string()),
-        ]),
-        query_params: HashMap::new(),
+        ])
+        .into(),
+        query_params: Default::default(),
         data: OauthUpsertRequest {
             slug: slug.to_string(),
             provider: "google".to_string(),
@@ -149,13 +150,14 @@ fn oauth_upsert_request(slug: &str) -> TypedHandlerRequest<OauthUpsertRequest> {
 fn oauth_rotate_request(slug: &str) -> TypedHandlerRequest<RotateRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: format!("/platform/tenants/{slug}/oauth/google/rotate"),
-        handler_name: "platform_tenant_oauth_rotate".to_string(),
+        path: format!("/platform/tenants/{slug}/oauth/google/rotate").into(),
+        handler_name: "platform_tenant_oauth_rotate".into(),
         path_params: HashMap::from([
             ("slug".to_string(), slug.to_string()),
             ("provider".to_string(), "google".to_string()),
-        ]),
-        query_params: HashMap::new(),
+        ])
+        .into(),
+        query_params: Default::default(),
         data: RotateRequest {
             slug: slug.to_string(),
             provider: "google".to_string(),
@@ -181,10 +183,10 @@ fn register_request_for(
 ) -> TypedHandlerRequest<RegisterRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/register".to_string(),
-        handler_name: "auth_register".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/auth/register".into(),
+        handler_name: "auth_register".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: RegisterRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -207,10 +209,10 @@ fn login_request(
 ) -> TypedHandlerRequest<LoginRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: "/auth/login".to_string(),
-        handler_name: "auth_login".to_string(),
-        path_params: HashMap::new(),
-        query_params: HashMap::new(),
+        path: "/auth/login".into(),
+        handler_name: "auth_login".into(),
+        path_params: Default::default(),
+        query_params: Default::default(),
         data: LoginRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -228,10 +230,10 @@ fn client_create_request(
 ) -> TypedHandlerRequest<ClientCreateRequest> {
     TypedHandlerRequest {
         method: Method::POST,
-        path: format!("/platform/tenants/{slug}/oidc/clients"),
-        handler_name: "platform_tenant_oidc_client_create".to_string(),
-        path_params: HashMap::from([("slug".to_string(), slug.to_string())]),
-        query_params: HashMap::new(),
+        path: format!("/platform/tenants/{slug}/oidc/clients").into(),
+        handler_name: "platform_tenant_oidc_client_create".into(),
+        path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
+        query_params: Default::default(),
         data: ClientCreateRequest {
             slug: slug.to_string(),
             application_id: "web".to_string(),
@@ -255,10 +257,10 @@ fn client_create_request(
 fn client_list_request(slug: &str) -> TypedHandlerRequest<ClientListRequest> {
     TypedHandlerRequest {
         method: Method::GET,
-        path: format!("/platform/tenants/{slug}/oidc/clients"),
-        handler_name: "platform_tenant_oidc_client_list".to_string(),
-        path_params: HashMap::from([("slug".to_string(), slug.to_string())]),
-        query_params: HashMap::new(),
+        path: format!("/platform/tenants/{slug}/oidc/clients").into(),
+        handler_name: "platform_tenant_oidc_client_list".into(),
+        path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
+        query_params: Default::default(),
         data: ClientListRequest {
             slug: slug.to_string(),
         },
