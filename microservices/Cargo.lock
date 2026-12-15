@@ -3435,7 +3435,7 @@ checksum = "2e126dda6f34391ab7b444f9922055facc83c07a910da3eb16f1e4d9c45dc777"
 [[package]]
 name = "lifeguard"
 version = "0.1.0"
-source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.4#e4825095a5d31fb4a8223a40bc942fbc277c29f2"
+source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.6#4a8594baad2697c415f1ce18b327019e5748aae8"
 dependencies = [
  "bytes",
  "chrono",
@@ -3474,7 +3474,7 @@ dependencies = [
 [[package]]
 name = "lifeguard-derive"
 version = "0.1.0"
-source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.4#e4825095a5d31fb4a8223a40bc942fbc277c29f2"
+source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.6#4a8594baad2697c415f1ce18b327019e5748aae8"
 dependencies = [
  "lifeguard-typemap",
  "proc-macro2",
@@ -3485,7 +3485,7 @@ dependencies = [
 [[package]]
 name = "lifeguard-migrate"
 version = "0.1.0"
-source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.4#e4825095a5d31fb4a8223a40bc942fbc277c29f2"
+source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.6#4a8594baad2697c415f1ce18b327019e5748aae8"
 dependencies = [
  "anyhow",
  "chrono",
@@ -3512,7 +3512,7 @@ dependencies = [
 [[package]]
 name = "lifeguard-typemap"
 version = "0.1.0"
-source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.4#e4825095a5d31fb4a8223a40bc942fbc277c29f2"
+source = "git+https://github.com/microscaler/lifeguard.git?tag=v0.1.6#4a8594baad2697c415f1ce18b327019e5748aae8"
 
 [[package]]
 name = "linux-raw-sys"
@@ -3651,7 +3651,7 @@ dependencies = [
 [[package]]
 name = "may_postgres"
 version = "0.1.0"
-source = "git+https://github.com/microscaler/may_postgres.git?tag=v0.1.2#1597e47a24649f1d34b25206cf4cb2c120873aa4"
+source = "git+https://github.com/microscaler/may_postgres.git?tag=v0.1.4#ed58f7ca4cbeba996a2b6ef5cf43d056d5861e30"
 dependencies = [
  "byteorder",
  "bytes",
@@ -3666,8 +3666,8 @@ dependencies = [
  "rustls",
  "rustls-pemfile",
  "smallvec",
- "socket2 0.5.10",
- "spin 0.9.8",
+ "socket2 0.6.4",
+ "spin 0.12.3",
 ]
 
 [[package]]
@@ -5030,7 +5030,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash",
  "rustls",
- "socket2 0.6.4",
+ "socket2 0.5.10",
  "thiserror 2.0.18",
  "tokio",
  "tracing",
@@ -5068,7 +5068,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.4",
+ "socket2 0.5.10",
  "tracing",
  "windows-sys 0.61.2",
 ]
@@ -6790,15 +6790,21 @@ name = "spin"
 version = "0.9.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6980e8d7511241f8acf4aebddbb1ff938df5eebe98691418c4468d0b72a96a67"
-dependencies = [
- "lock_api 0.4.14",
-]
 
 [[package]]
 name = "spin"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "023a211cb3138dbc438680b32560ad89f699977624c9f8dbb95a47d5b4c07dd3"
+dependencies = [
+ "lock_api 0.4.14",
+]
+
+[[package]]
+name = "spin"
+version = "0.12.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0134f9043ed38b087ac4f7d4af44c79e2c9e5094421fe3164f435ce585953b10"
 dependencies = [
  "lock_api 0.4.14",
 ]
