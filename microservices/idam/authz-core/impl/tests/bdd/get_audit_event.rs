@@ -19,8 +19,8 @@ fn get_audit_event_retrieves_event_by_id() {
         method: Method::GET,
         path: "/authz/audit/events/550e8400-e29b-41d4-a716-446655440000".into(),
         handler_name: "get_audit_event".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -65,8 +65,8 @@ fn response_id_is_string() {
         method: Method::GET,
         path: "/authz/audit/events/550e8400-e29b-41d4-a716-446655440000".into(),
         handler_name: "get_audit_event".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -93,8 +93,8 @@ fn response_hmac_signature_is_null() {
         method: Method::GET,
         path: "/authz/audit/events/550e8400-e29b-41d4-a716-446655440000".into(),
         handler_name: "get_audit_event".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -125,8 +125,8 @@ fn response_user_agent_is_null() {
         method: Method::GET,
         path: "/authz/audit/events/550e8400-e29b-41d4-a716-446655440000".into(),
         handler_name: "get_audit_event".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };

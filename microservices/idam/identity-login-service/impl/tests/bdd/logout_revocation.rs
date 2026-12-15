@@ -35,8 +35,8 @@ fn logout_request(jti: &str, exp: u64) -> TypedHandlerRequest<LogoutRequest> {
         method: Method::POST,
         path: "/auth/logout".into(),
         handler_name: "auth_logout".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LogoutRequest {
             refresh_token: None,
             x_tenant_id: Some(TEST_TENANT.to_string()),

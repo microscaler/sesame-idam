@@ -1,4 +1,4 @@
-//! `POST /auth/social/suggest/dismiss` (social_link.rs): "Not now" holds the offer back for 30 days.
+//! `POST /auth/social/suggest/dismiss` (`social_link.rs`): "Not now" holds the offer back for 30 days.
 
 use brrtrouter::typed::{HttpJson, TypedHandlerRequest};
 use brrtrouter_macros::handler;

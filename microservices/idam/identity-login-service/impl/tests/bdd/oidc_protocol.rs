@@ -5,7 +5,6 @@
 //!
 //! Skips when Postgres or Redis is unreachable (same pattern as `token_lifecycle`).
 
-use std::collections::HashMap;
 use std::net::TcpStream;
 use std::sync::Once;
 use std::time::Duration;
@@ -97,8 +96,8 @@ fn authorize_request(
         method: Method::GET,
         path: "/oauth/authorize".into(),
         handler_name: "oauth_authorize".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: AuthorizeRequest {
             client_id: client_id.to_string(),
             response_type: "code".to_string(),

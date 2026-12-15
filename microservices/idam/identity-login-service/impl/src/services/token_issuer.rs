@@ -159,7 +159,7 @@ pub fn issue_tokens_for_client(
             );
             match e.downcast_ref::<redis::RedisError>() {
                 Some(re) => {
-                    sesame_common::redis_pool::log_failure("issue_tokens: refresh session", re)
+                    sesame_common::redis_pool::log_failure("issue_tokens: refresh session", re);
                 }
                 None => eprintln!("[redis] issue_tokens: refresh session: {e}"),
             }

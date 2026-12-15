@@ -4,7 +4,6 @@
 //! authorize/token handlers (in-process). Skips when infra or fixture clients
 //! are missing.
 
-use std::collections::HashMap;
 use std::net::TcpStream;
 use std::path::PathBuf;
 use std::sync::Once;
@@ -113,8 +112,8 @@ fn handle_authorize(req: AuthorizeRequest) -> OauthAuthorizeOutcome {
         method: Method::GET,
         path: "/oauth/authorize".into(),
         handler_name: "oauth_authorize".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: req,
         jwt_claims: None,
     })
@@ -327,8 +326,8 @@ fn handle_token(
         method: Method::POST,
         path: "/oauth/token".into(),
         handler_name: "oauth_token".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: TokenRequest {
             client_id: Some(client_id.into()),
             client_secret: None,

@@ -351,7 +351,7 @@ fn connect_to_account<E: lifeguard::LifeExecutor>(
     Ok(Ok(user))
 }
 
-/// 409 with a single-use ticket for the existing account with this address (social_link.rs).
+/// 409 with a single-use ticket for the existing account with this address (`social_link.rs`).
 fn link_required(
     tenant_id: &str,
     provider: &str,

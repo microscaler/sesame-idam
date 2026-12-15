@@ -71,7 +71,7 @@ fn social_request(
             provider.to_string(),
         )])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: SocialRequest {
             client_id: client_id.to_string(),
             x_tenant_id: tenant.map(str::to_string),

@@ -1,9 +1,7 @@
-//! Moving a password account onto Google (social_link.rs).
+//! Moving a password account onto Google (`social_link.rs`).
 //!
 //! 1. A ticket a Google sign-in left for an existing account is redeemed only by that account, once.
 //! 2. "Stop using a password" needs a recent sign-in and a connected provider; afterwards the old password fails.
-
-use std::collections::HashMap;
 
 use brrtrouter::typed::TypedHandlerRequest;
 use http::Method;
@@ -32,8 +30,8 @@ fn mint_tenant(slug: &str) {
         method: Method::POST,
         path: "/platform/tenants".into(),
         handler_name: "platform_tenant_create".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "Social link BDD".to_string(),
@@ -45,14 +43,14 @@ fn mint_tenant(slug: &str) {
     assert_eq!(res.status, 201, "tenant mint failed: {:?}", res.body);
 }
 
-fn claims(tenant: &str, user: uuid::Uuid, auth_age_secs: i64) -> Option<serde_json::Value> {
-    Some(serde_json::json!({
+fn claims(tenant: &str, user: uuid::Uuid, auth_age_secs: i64) -> serde_json::Value {
+    serde_json::json!({
         "sub": user.to_string(),
         "tenant_id": tenant,
         "amr": ["pwd"],
         "acr": "urn:sesame:acr:aal1",
         "auth_time": chrono::Utc::now().timestamp() - auth_age_secs,
-    }))
+    })
 }
 
 fn link(tenant: &str, user: uuid::Uuid, token: &str) -> (u16, serde_json::Value) {
@@ -60,12 +58,12 @@ fn link(tenant: &str, user: uuid::Uuid, token: &str) -> (u16, serde_json::Value)
         method: Method::POST,
         path: "/auth/social/link".into(),
         handler_name: "social_link".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LinkRequest {
             link_token: token.to_string(),
         },
-        jwt_claims: claims(tenant, user, 0),
+        jwt_claims: Some(claims(tenant, user, 0)),
     });
     (res.status, res.body)
 }
@@ -75,10 +73,10 @@ fn remove(tenant: &str, user: uuid::Uuid, auth_age_secs: i64) -> (u16, serde_jso
         method: Method::POST,
         path: "/auth/password/remove".into(),
         handler_name: "password_remove".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RemoveRequest {},
-        jwt_claims: claims(tenant, user, auth_age_secs),
+        jwt_claims: Some(claims(tenant, user, auth_age_secs)),
     });
     (res.status, res.body)
 }

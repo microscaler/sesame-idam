@@ -23,8 +23,8 @@ fn validate_request(client_id: &str, email: Option<&str>) -> TypedHandlerRequest
         method: Method::GET,
         path: "/auth/signup/validate".into(),
         handler_name: "signup_validate".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ValidateRequest {
             client_id: client_id.to_string(),
             x_tenant_id: None,
@@ -44,8 +44,8 @@ fn register_request(
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),

@@ -47,10 +47,10 @@ fn invoke_export_status_request(
 ) -> Response {
     let typed_req = brrtrouter::typed::TypedHandlerRequest {
         method: req.method.clone(),
-        path: req.path.clone().into(),
-        handler_name: req.handler_name.clone().into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path: req.path.clone(),
+        handler_name: req.handler_name.clone(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };

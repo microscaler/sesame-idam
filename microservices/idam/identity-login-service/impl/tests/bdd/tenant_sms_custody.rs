@@ -60,8 +60,8 @@ fn mint_tenant(slug: &str) {
         method: Method::POST,
         path: "/platform/tenants".into(),
         handler_name: "platform_tenant_create".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "SMS Custody BDD".to_string(),
@@ -84,7 +84,7 @@ fn upsert(slug: &str, data: SmsUpsertRequest) -> (u16, serde_json::Value) {
             ("environment".to_string(), ENV.to_string()),
         ])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data,
         jwt_claims: None,
     };
@@ -132,7 +132,7 @@ fn get(slug: &str) -> (u16, serde_json::Value) {
             ("environment".to_string(), ENV.to_string()),
         ])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: SmsGetRequest {
             slug: slug.to_string(),
             environment: ENV.to_string(),
@@ -153,7 +153,7 @@ fn revoke(slug: &str) -> (u16, serde_json::Value) {
             ("environment".to_string(), ENV.to_string()),
         ])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: SmsRevokeRequest {
             slug: slug.to_string(),
             environment: ENV.to_string(),

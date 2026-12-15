@@ -1,4 +1,4 @@
-//! `POST /auth/social/{provider}/connect` (social_link.rs): a recently signed-in account starts the provider round
+//! `POST /auth/social/{provider}/connect` (`social_link.rs`): a recently signed-in account starts the provider round
 //! trip to connect that provider to itself. The account rides in the OAuth state; the callback links only when the
 //! provider's verified address is the account's.
 

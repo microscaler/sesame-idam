@@ -9,8 +9,8 @@ fn make_request(method: Method, handler_name: &str, data: Request) -> TypedHandl
         method,
         path: "/authz/audit/retention/retention-rule-1".into(),
         handler_name: handler_name.to_string().into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data,
         jwt_claims: None,
     }

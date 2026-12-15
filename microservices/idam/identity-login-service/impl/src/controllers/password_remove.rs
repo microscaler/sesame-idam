@@ -1,4 +1,4 @@
-//! `POST /auth/password/remove` (social_link.rs): an account with a connected provider stops using a password. Needs a
+//! `POST /auth/password/remove` (`social_link.rs`): an account with a connected provider stops using a password. Needs a
 //! recent sign-in. The password hash is replaced by one of a random secret nobody holds, so the password stops working;
 //! "Forgot your password?" still sets a new one. The account holder is emailed.
 

@@ -24,8 +24,8 @@ fn make_request(
         method: Method::GET,
         path: "/authz/audit/events".into(),
         handler_name: "list_audit_events".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: Request {
             id: "default-event-id".to_string(),
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),

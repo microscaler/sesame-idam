@@ -88,8 +88,8 @@ fn register_request(
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -114,8 +114,8 @@ fn login_request(
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -154,8 +154,8 @@ fn register_then_login_without_tenant_header() {
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.clone(),

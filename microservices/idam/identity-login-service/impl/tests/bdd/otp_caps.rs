@@ -238,8 +238,8 @@ fn capped_send_response_indistinguishable() {
         method: Method::POST,
         path: "/auth/login/email-otp".into(),
         handler_name: "login_email_otp".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: EmailOtpRequest {
             email: email.to_string(),
             x_tenant_id: Some(tenant.to_string()),

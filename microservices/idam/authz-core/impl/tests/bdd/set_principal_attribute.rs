@@ -35,8 +35,8 @@ fn make_set_attribute_request() -> TypedHandlerRequest<AttrReq> {
         method: Method::POST,
         path: "/authz/principals/attributes".into(),
         handler_name: "set_principal_attribute".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data,
         jwt_claims: None,
     }

@@ -9,8 +9,8 @@ fn make_request(id: &str) -> TypedHandlerRequest<Request> {
         method: Method::DELETE,
         path: format!("/authz/audit/events/retention/{id}").into(),
         handler_name: "delete_retention_policy".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: Request {
             id: id.to_string(),
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),

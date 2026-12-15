@@ -81,8 +81,8 @@ fn typed<T>(handler_name: &str, data: T) -> TypedHandlerRequest<T> {
         method: Method::POST,
         path: format!("/admin/users/{handler_name}").into(),
         handler_name: handler_name.to_string().into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data,
         // A tenant administrator of the test tenant: the admin endpoints require one (sesame_common::tenant_admin).
         jwt_claims: Some(serde_json::json!({

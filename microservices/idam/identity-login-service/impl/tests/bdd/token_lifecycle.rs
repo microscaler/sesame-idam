@@ -107,8 +107,8 @@ fn register_request(email: &str, password: &str) -> TypedHandlerRequest<Register
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -128,8 +128,8 @@ fn login_request(email: &str, password: &str) -> TypedHandlerRequest<LoginReques
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -149,8 +149,8 @@ fn refresh_request(
         method: Method::POST,
         path: "/session/refresh".into(),
         handler_name: "auth_refresh".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: sesame_idam_identity_session_service_gen::handlers::auth_refresh::Request {
             refresh_token: refresh_token.to_string(),
             x_tenant_id: TEST_TENANT.to_string(),
@@ -164,8 +164,8 @@ fn logout_request(refresh_token: &str) -> TypedHandlerRequest<LogoutRequest> {
         method: Method::POST,
         path: "/auth/logout".into(),
         handler_name: "auth_logout".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LogoutRequest {
             refresh_token: Some(refresh_token.to_string()),
             x_tenant_id: Some(TEST_TENANT.to_string()),
