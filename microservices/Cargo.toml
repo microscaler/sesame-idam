@@ -91,11 +91,11 @@ ed25519-zebra = "5"
 p256 = { version = "0.13", features = ["ecdsa"] }
 
 # Database
-lifeguard = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.4" }
-lifeguard-derive = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.4" }
-lifeguard-migrate = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.4" }
+lifeguard = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.6" }
+lifeguard-derive = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.6" }
+lifeguard-migrate = { git = "https://github.com/microscaler/lifeguard.git", tag = "v0.1.6" }
 # The branch lifeguard follows: lifeguard-derive generates code against this crate, so the services must share it.
-may_postgres = { git = "https://github.com/microscaler/may_postgres.git", tag = "v0.1.2" }
+may_postgres = { git = "https://github.com/microscaler/may_postgres.git", tag = "v0.1.4" }
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4"] }
 
