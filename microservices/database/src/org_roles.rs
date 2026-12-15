@@ -3,7 +3,7 @@
 //! A token's `roles` are tenant-wide, so an organisation's roles never go there ("owner of org X" must not read as an
 //! owner of the tenant: identity-login-service `authz_client`). They travel instead as `org_roles`, beside and only
 //! with the token's `org_id`: the roles held in that organisation (`org_memberships.role`). A desk's owner can then
-//! act as its owner in the applications (PriceWhisperer billing: start the desk's subscription) without any
+//! act as its owner in the applications (a relying party's billing: start the desk's subscription) without any
 //! tenant-wide grant.
 
 use lifeguard::LifeExecutor;
