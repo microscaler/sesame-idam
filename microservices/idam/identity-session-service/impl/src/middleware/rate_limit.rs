@@ -69,10 +69,14 @@ impl WindowBucket {
     }
 
     /// Evict entries outside the window and return the count.
+    ///
+    /// The window is the last `window` of time, `(now - window, now]`: an entry exactly `window` old is outside
+    /// it. With `<` an entry recorded in the same clock tick as `now` survived a zero window (two `Instant::now()`
+    /// readings can be equal), and one exactly `window` old was still counted.
     fn evict(&mut self, window: Duration) -> usize {
         let cutoff = Instant::now().checked_sub(window).unwrap();
         while let Some(&front) = self.timestamps.front() {
-            if front < cutoff {
+            if front <= cutoff {
                 self.timestamps.pop_front();
             } else {
                 break;
