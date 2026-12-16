@@ -87,8 +87,8 @@ fn register_request(email: &str) -> TypedHandlerRequest<RegisterRequest> {
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -108,8 +108,8 @@ fn login_request(email: &str) -> TypedHandlerRequest<LoginRequest> {
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),

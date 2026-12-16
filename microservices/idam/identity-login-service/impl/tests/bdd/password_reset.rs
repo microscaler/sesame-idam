@@ -164,8 +164,8 @@ fn register(email: &str) {
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -186,8 +186,8 @@ fn forgot(email: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
         method: Method::POST,
         path: "/auth/password/forgot".into(),
         handler_name: "auth_forgot_password".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ForgotReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -202,8 +202,8 @@ fn reset(token: &str, new_password: &str) -> brrtrouter::typed::HttpJson<serde_j
         method: Method::POST,
         path: "/auth/password/reset".into(),
         handler_name: "auth_reset_password".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ResetReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             new_password: new_password.to_string(),
@@ -219,8 +219,8 @@ fn login(email: &str, password: &str) -> brrtrouter::typed::HttpJson<serde_json:
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),

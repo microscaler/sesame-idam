@@ -52,7 +52,7 @@ fn enum_codes() -> BTreeSet<String> {
         .collect()
 }
 
-/// String literals that are error codes: snake_case words passed as the code of an error response.
+/// String literals that are error codes: `snake_case` words passed as the code of an error response.
 fn codes_in(src: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for marker in ["error(", "oauth_error(", "oauth_json_error("] {

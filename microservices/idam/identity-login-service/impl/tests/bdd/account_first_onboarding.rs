@@ -29,8 +29,8 @@ fn register_request(email: &str, password: &str) -> TypedHandlerRequest<Register
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.to_string(),
@@ -119,8 +119,8 @@ fn set_active_org_request(
         method: Method::POST,
         path: "/sessions/active-organization".into(),
         handler_name: "set_active_organization".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: SetActiveOrgRequest {
             organization_id: org_id.to_string(),
             x_tenant_id: Some(TEST_TENANT.to_string()),

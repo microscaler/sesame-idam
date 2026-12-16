@@ -22,8 +22,8 @@ fn get_audit_stats_returns_valid_response() {
         method: Method::POST,
         path: "/authz/audit/events/stats".into(),
         handler_name: "get_audit_stats".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -59,8 +59,8 @@ fn response_total_is_integer() {
         method: Method::POST,
         path: "/authz/audit/events/stats".into(),
         handler_name: "get_audit_stats".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -98,8 +98,8 @@ fn response_by_type_is_object() {
         method: Method::POST,
         path: "/authz/audit/events/stats".into(),
         handler_name: "get_audit_stats".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };

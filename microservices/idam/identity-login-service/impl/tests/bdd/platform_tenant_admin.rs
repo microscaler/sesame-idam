@@ -82,8 +82,8 @@ fn create_request(slug: &str, display_name: &str) -> TypedHandlerRequest<CreateR
         method: Method::POST,
         path: "/platform/tenants".into(),
         handler_name: "platform_tenant_create".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: display_name.to_string(),
@@ -100,7 +100,7 @@ fn get_request(slug: &str) -> TypedHandlerRequest<GetRequest> {
         path: format!("/platform/tenants/{slug}").into(),
         handler_name: "platform_tenant_get".into(),
         path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: GetRequest {
             slug: slug.to_string(),
         },
@@ -114,7 +114,7 @@ fn status_patch_request(slug: &str, status: &str) -> TypedHandlerRequest<StatusP
         path: format!("/platform/tenants/{slug}/status").into(),
         handler_name: "platform_tenant_status_patch".into(),
         path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: StatusPatchRequest {
             slug: slug.to_string(),
             status: status.to_string(),
@@ -133,7 +133,7 @@ fn oauth_upsert_request(slug: &str) -> TypedHandlerRequest<OauthUpsertRequest> {
             ("provider".to_string(), "google".to_string()),
         ])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: OauthUpsertRequest {
             slug: slug.to_string(),
             provider: "google".to_string(),
@@ -157,7 +157,7 @@ fn oauth_rotate_request(slug: &str) -> TypedHandlerRequest<RotateRequest> {
             ("provider".to_string(), "google".to_string()),
         ])
         .into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RotateRequest {
             slug: slug.to_string(),
             provider: "google".to_string(),
@@ -185,8 +185,8 @@ fn register_request_for(
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -211,8 +211,8 @@ fn login_request(
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginRequest {
             client_id: client_id.to_string(),
             email: email.to_string(),
@@ -233,7 +233,7 @@ fn client_create_request(
         path: format!("/platform/tenants/{slug}/oidc/clients").into(),
         handler_name: "platform_tenant_oidc_client_create".into(),
         path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ClientCreateRequest {
             slug: slug.to_string(),
             application_id: "web".to_string(),
@@ -260,7 +260,7 @@ fn client_list_request(slug: &str) -> TypedHandlerRequest<ClientListRequest> {
         path: format!("/platform/tenants/{slug}/oidc/clients").into(),
         handler_name: "platform_tenant_oidc_client_list".into(),
         path_params: HashMap::from([("slug".to_string(), slug.to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ClientListRequest {
             slug: slug.to_string(),
         },

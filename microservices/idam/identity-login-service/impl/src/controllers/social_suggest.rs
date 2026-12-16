@@ -1,4 +1,4 @@
-//! `GET /auth/social/suggest` (social_link.rs): offer "Use Google next time" to a Gmail or Google Workspace account
+//! `GET /auth/social/suggest` (`social_link.rs`): offer "Use Google next time" to a Gmail or Google Workspace account
 //! that has not connected Google, in a tenant that offers it, unless dismissed in the last 30 days.
 
 use brrtrouter::typed::{HttpJson, TypedHandlerRequest};
@@ -20,8 +20,7 @@ pub fn handle(req: TypedHandlerRequest<Request>) -> HttpJson<serde_json::Value> 
     };
     let exec = sesame_idam_database::db();
     let offers_google = TenantOAuthService::offered_providers(&tenant_id, exec)
-        .map(|p| p.iter().any(|x| x == "google"))
-        .unwrap_or(false);
+        .is_ok_and(|p| p.iter().any(|x| x == "google"));
     if !offers_google || dismissed(&tenant_id, &user_id) {
         return none();
     }

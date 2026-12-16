@@ -1,4 +1,4 @@
-//! `POST /auth/social/link` (social_link.rs): the existing account, signed in another way, redeems the ticket a social
+//! `POST /auth/social/link` (`social_link.rs`): the existing account, signed in another way, redeems the ticket a social
 //! callback issued when it met that account's address, and the provider account is connected to it.
 
 use brrtrouter::typed::{HttpJson, TypedHandlerRequest};

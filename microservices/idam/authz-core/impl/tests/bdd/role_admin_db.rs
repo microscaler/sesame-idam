@@ -162,8 +162,8 @@ fn assign(
         method: Method::POST,
         path: "/authz/principals/roles".into(),
         handler_name: "assign_principal_role".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: AssignRequest {
             app_id: None,
             expires_at: None,
@@ -183,8 +183,8 @@ fn revoke(caller: Option<Value>, header_tenant: &str, user: Uuid, role: &str) ->
         method: Method::DELETE,
         path: "/authz/principals/roles".into(),
         handler_name: "revoke_principal_role".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RevokeRequest {
             app_id: None,
             role: role.into(),
@@ -239,8 +239,8 @@ fn an_administrator_grants_and_revokes_in_their_own_tenant() {
         method: Method::GET,
         path: "/authz/principals/roles".into(),
         handler_name: "list_principal_roles".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: ListRequest {
             user_id: Some(user.to_string()),
         },

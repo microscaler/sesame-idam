@@ -9,8 +9,8 @@ fn make_request() -> TypedHandlerRequest<Request> {
         method: Method::GET,
         path: "/authz/audit/events/retention".into(),
         handler_name: "list_retention_policies".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: Request {
             x_tenant_id: "6ba7b810-9dad-11d1-80b4-00c04fd430c8".to_string(),
         },

@@ -82,8 +82,8 @@ fn make_request_with_app(
         method: Method::POST,
         path: "/authz/principals/effective".into(),
         handler_name: "principal_effective".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: Request {
             user_id: user_id.to_string(),
             tenant_id: tenant_id.to_string(),

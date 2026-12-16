@@ -16,7 +16,7 @@ pub enum Event {
     FactorRemoved,
     RecoveryCodesGenerated,
     RecoveryCodeUsed,
-    /// A Google (or Microsoft) account was connected for signing in (social_link.rs).
+    /// A Google (or Microsoft) account was connected for signing in (`social_link.rs`).
     SocialConnected,
     /// The account stopped using a password (it signs in with its connected provider).
     PasswordRemoved,

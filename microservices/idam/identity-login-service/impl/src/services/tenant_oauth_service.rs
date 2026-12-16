@@ -237,76 +237,72 @@ impl TenantOAuthService {
             return Err(LifeError::Other("client_secret_required".to_string()));
         }
         let mut record = TenantOAuthProviderRecord::new();
-        match &existing {
-            Some(row) => {
-                let (ciphertext, nonce, dek, env_key, version, rotated_at, rotated_by) =
-                    match &sealed {
-                        Some(s) => (
-                            Some(s.ciphertext.clone()),
-                            Some(s.nonce.clone()),
-                            Some(s.dek_wrapped.clone()),
-                            String::new(),
-                            row.config_version.saturating_add(1),
-                            Some(now),
-                            Some(actor.to_string()),
-                        ),
-                        None => (
-                            row.client_secret_ciphertext.clone(),
-                            row.client_secret_nonce.clone(),
-                            row.client_secret_dek_wrapped.clone(),
-                            row.secret_env_key.clone(),
-                            row.config_version,
-                            row.last_rotated_at,
-                            row.last_rotated_by.clone(),
-                        ),
-                    };
-                record
-                    .set_id(row.id)
-                    .set_tenant_slug(row.tenant_slug.clone())
-                    .set_provider(row.provider.clone())
-                    .set_client_id(client_id.to_string())
-                    .set_redirect_uris(redirect_uris.join(","))
-                    .set_secret_env_key(env_key)
-                    // the tenant names its client id here; an operator env override would silently win over it
-                    .set_client_id_env_key(None)
-                    .set_client_secret_ciphertext(ciphertext)
-                    .set_client_secret_nonce(nonce)
-                    .set_client_secret_dek_wrapped(dek)
-                    .set_config_version(version)
-                    .set_last_rotated_at(rotated_at)
-                    .set_last_rotated_by(rotated_by)
-                    .set_enabled(change.enabled)
-                    .set_created_at(row.created_at)
-                    .set_updated_at(now);
-                record
-                    .update(exec)
-                    .map_err(|e| LifeError::Other(e.to_string()))?;
-            }
-            None => {
-                let s = sealed
-                    .as_ref()
-                    .ok_or_else(|| LifeError::Other("client_secret_required".to_string()))?;
-                record
-                    .set_id(Uuid::new_v4())
-                    .set_tenant_slug(tenant_slug.to_string())
-                    .set_provider(provider.to_string())
-                    .set_client_id(client_id.to_string())
-                    .set_redirect_uris(redirect_uris.join(","))
-                    .set_secret_env_key(String::new())
-                    .set_client_id_env_key(None)
-                    .set_client_secret_ciphertext(Some(s.ciphertext.clone()))
-                    .set_client_secret_nonce(Some(s.nonce.clone()))
-                    .set_client_secret_dek_wrapped(Some(s.dek_wrapped.clone()))
-                    .set_config_version(1)
-                    .set_last_rotated_at(Some(now))
-                    .set_last_rotated_by(Some(actor.to_string()))
-                    .set_enabled(change.enabled)
-                    .set_created_at(now)
-                    .set_updated_at(now);
-                record
-                    .insert(exec)
-                    .map_err(|e| LifeError::Other(e.to_string()))?;
-            }
+        if let Some(row) = &existing {
+            let (ciphertext, nonce, dek, env_key, version, rotated_at, rotated_by) = match &sealed {
+                Some(s) => (
+                    Some(s.ciphertext.clone()),
+                    Some(s.nonce.clone()),
+                    Some(s.dek_wrapped.clone()),
+                    String::new(),
+                    row.config_version.saturating_add(1),
+                    Some(now),
+                    Some(actor.to_string()),
+                ),
+                None => (
+                    row.client_secret_ciphertext.clone(),
+                    row.client_secret_nonce.clone(),
+                    row.client_secret_dek_wrapped.clone(),
+                    row.secret_env_key.clone(),
+                    row.config_version,
+                    row.last_rotated_at,
+                    row.last_rotated_by.clone(),
+                ),
+            };
+            record
+                .set_id(row.id)
+                .set_tenant_slug(row.tenant_slug.clone())
+                .set_provider(row.provider.clone())
+                .set_client_id(client_id.to_string())
+                .set_redirect_uris(redirect_uris.join(","))
+                .set_secret_env_key(env_key)
+                // the tenant names its client id here; an operator env override would silently win over it
+                .set_client_id_env_key(None)
+                .set_client_secret_ciphertext(ciphertext)
+                .set_client_secret_nonce(nonce)
+                .set_client_secret_dek_wrapped(dek)
+                .set_config_version(version)
+                .set_last_rotated_at(rotated_at)
+                .set_last_rotated_by(rotated_by)
+                .set_enabled(change.enabled)
+                .set_created_at(row.created_at)
+                .set_updated_at(now);
+            record
+                .update(exec)
+                .map_err(|e| LifeError::Other(e.to_string()))?;
+        } else {
+            let s = sealed
+                .as_ref()
+                .ok_or_else(|| LifeError::Other("client_secret_required".to_string()))?;
+            record
+                .set_id(Uuid::new_v4())
+                .set_tenant_slug(tenant_slug.to_string())
+                .set_provider(provider.to_string())
+                .set_client_id(client_id.to_string())
+                .set_redirect_uris(redirect_uris.join(","))
+                .set_secret_env_key(String::new())
+                .set_client_id_env_key(None)
+                .set_client_secret_ciphertext(Some(s.ciphertext.clone()))
+                .set_client_secret_nonce(Some(s.nonce.clone()))
+                .set_client_secret_dek_wrapped(Some(s.dek_wrapped.clone()))
+                .set_config_version(1)
+                .set_last_rotated_at(Some(now))
+                .set_last_rotated_by(Some(actor.to_string()))
+                .set_enabled(change.enabled)
+                .set_created_at(now)
+                .set_updated_at(now);
+            record
+                .insert(exec)
+                .map_err(|e| LifeError::Other(e.to_string()))?;
         }
         find_row(tenant_slug, provider, exec)?
             .map(|row| TenantOAuthView::of(&row))

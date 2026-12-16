@@ -3,7 +3,6 @@
 //! authorize → password login → authorize/complete → token → userinfo
 //! Uses `fixture-public-client` (Epic 14 seed) so token exchange needs no secret.
 
-use std::collections::HashMap;
 use std::net::TcpStream;
 use std::sync::Once;
 use std::time::Duration;
@@ -136,8 +135,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::GET,
         path: "/oauth/authorize".into(),
         handler_name: "oauth_authorize".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: AuthorizeRequest {
             client_id: FIXTURE_CLIENT.to_string(),
             response_type: "code".to_string(),
@@ -165,8 +164,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginRequest {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: DEMO_EMAIL.to_string(),
@@ -182,8 +181,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
             method: Method::POST,
             path: "/auth/register".into(),
             handler_name: "auth_register".into(),
-            path_params: Default::default(),
-            query_params: Default::default(),
+            path_params: brrtrouter::typed::Params::default(),
+            query_params: brrtrouter::typed::Params::default(),
             data: RegisterRequest {
                 client_id: FIXTURE_WEB_CLIENT.to_string(),
                 email: email.clone(),
@@ -201,8 +200,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
             method: Method::POST,
             path: "/auth/login".into(),
             handler_name: "auth_login".into(),
-            path_params: Default::default(),
-            query_params: Default::default(),
+            path_params: brrtrouter::typed::Params::default(),
+            query_params: brrtrouter::typed::Params::default(),
             data: LoginRequest {
                 client_id: FIXTURE_WEB_CLIENT.to_string(),
                 email,
@@ -223,8 +222,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::POST,
         path: "/oauth/authorize/complete".into(),
         handler_name: "oauth_authorize_complete".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CompleteRequest {
             request_id: request_id.clone(),
         },
@@ -242,8 +241,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::POST,
         path: "/oauth/token".into(),
         handler_name: "oauth_token".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: TokenRequest {
             client_id: Some(FIXTURE_CLIENT.to_string()),
             client_secret: None,
@@ -270,8 +269,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::POST,
         path: "/oauth/token".into(),
         handler_name: "oauth_token".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: TokenRequest {
             client_id: Some(FIXTURE_CLIENT.to_string()),
             client_secret: None,
@@ -297,8 +296,8 @@ fn interactive_pkce_authorize_login_complete_token_userinfo() {
         method: Method::GET,
         path: "/oauth/userinfo".into(),
         handler_name: "oauth_userinfo".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: UserinfoRequest {},
         jwt_claims: Some(userinfo_claims),
     });
@@ -311,8 +310,8 @@ fn authorize_status(request_id: &str, client_id: &str) -> serde_json::Value {
         method: Method::GET,
         path: "/oauth/authorize/status".into(),
         handler_name: "oauth_authorize_status".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: StatusRequest {
             request_id: request_id.to_string(),
             client_id: client_id.to_string(),
@@ -348,8 +347,8 @@ fn authorize_status_is_read_only_and_names_the_registered_restart() {
         method: Method::GET,
         path: "/oauth/authorize".into(),
         handler_name: "oauth_authorize".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: AuthorizeRequest {
             client_id: FIXTURE_CLIENT.to_string(),
             response_type: "code".to_string(),

@@ -95,8 +95,8 @@ fn send_request(phone: &str) -> brrtrouter::typed::HttpJson<serde_json::Value> {
         method: Method::POST,
         path: "/auth/login/phone-otp".into(),
         handler_name: "login_phone_otp".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: SendReq {
             phone: phone.to_string(),
             x_tenant_id: Some(TENANT.to_string()),
@@ -110,8 +110,8 @@ fn verify_request(phone: &str, code: &str) -> brrtrouter::typed::HttpJson<serde_
         method: Method::POST,
         path: "/auth/verify/phone-otp".into(),
         handler_name: "verify_phone_otp".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: VerifyReq {
             code: code.to_string(),
             phone: phone.to_string(),

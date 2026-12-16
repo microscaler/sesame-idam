@@ -22,8 +22,8 @@ fn export_csv_returns_pending() {
         method: Method::POST,
         path: "/authz/audit/events/export".into(),
         handler_name: "export_audit_events".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -72,8 +72,8 @@ fn export_json_returns_pending() {
         method: Method::POST,
         path: "/authz/audit/events/export".into(),
         handler_name: "export_audit_events".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -149,8 +149,8 @@ fn export_id_is_nonempty_string() {
         method: Method::POST,
         path: "/authz/audit/events/export".into(),
         handler_name: "export_audit_events".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };
@@ -183,8 +183,8 @@ fn status_is_pending_string() {
         method: Method::POST,
         path: "/authz/audit/events/export".into(),
         handler_name: "export_audit_events".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: request_data,
         jwt_claims: None,
     };

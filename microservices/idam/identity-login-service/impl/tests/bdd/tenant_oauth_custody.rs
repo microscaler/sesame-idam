@@ -33,8 +33,8 @@ fn mint_tenant(slug: &str) {
         method: Method::POST,
         path: "/platform/tenants".into(),
         handler_name: "platform_tenant_create".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CreateRequest {
             slug: slug.to_string(),
             display_name: "OAuth custody BDD".to_string(),
@@ -46,12 +46,12 @@ fn mint_tenant(slug: &str) {
     assert_eq!(res.status, 201, "tenant mint failed: {:?}", res.body);
 }
 
-fn claims(tenant: &str, roles: &[&str]) -> Option<serde_json::Value> {
-    Some(serde_json::json!({
+fn claims(tenant: &str, roles: &[&str]) -> serde_json::Value {
+    serde_json::json!({
         "sub": "11111111-1111-4111-8111-111111111111",
         "tenant_id": tenant,
         "roles": roles,
-    }))
+    })
 }
 
 fn put(
@@ -65,7 +65,7 @@ fn put(
         path: "/tenant/oauth/google".into(),
         handler_name: "tenant_oauth_set".into(),
         path_params: HashMap::from([("provider".to_string(), "google".to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: PutRequest {
             provider: "google".to_string(),
             client_id: "123-abc.apps.googleusercontent.com".to_string(),
@@ -73,7 +73,7 @@ fn put(
             redirect_uris: vec![CALLBACK.to_string()],
             enabled,
         },
-        jwt_claims: claims(tenant, roles),
+        jwt_claims: Some(claims(tenant, roles)),
     });
     (res.status, res.body)
 }
@@ -84,11 +84,11 @@ fn get(tenant: &str) -> (u16, serde_json::Value) {
         path: "/tenant/oauth/google".into(),
         handler_name: "tenant_oauth_get".into(),
         path_params: HashMap::from([("provider".to_string(), "google".to_string())]).into(),
-        query_params: Default::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: GetRequest {
             provider: "google".to_string(),
         },
-        jwt_claims: claims(tenant, &["owner"]),
+        jwt_claims: Some(claims(tenant, &["owner"])),
     });
     (res.status, res.body)
 }
@@ -161,9 +161,10 @@ fn a_tenant_administrator_sets_its_google_app_and_the_secret_never_comes_back() 
     // disabled: not offered, not resolved
     let (_, body) = put(&slug, &["owner"], None, false);
     assert_eq!(body["enabled"], false);
-    assert!(TenantOAuthService::offered_providers(&slug, exec)
-        .unwrap()
-        .is_empty());
+    assert_eq!(
+        TenantOAuthService::offered_providers(&slug, exec).unwrap(),
+        [] as [std::string::String; 0]
+    );
     assert!(TenantOAuthService::resolve(&slug, "google", exec)
         .unwrap()
         .is_none());
@@ -171,8 +172,9 @@ fn a_tenant_administrator_sets_its_google_app_and_the_secret_never_comes_back() 
     // another KEK cannot open it: the provider is not offered rather than failing at the callback
     put(&slug, &["owner"], None, true);
     std::env::set_var("SMS_CREDENTIAL_KEK", envelope::generate_kek().unwrap());
-    assert!(TenantOAuthService::offered_providers(&slug, exec)
-        .unwrap()
-        .is_empty());
+    assert_eq!(
+        TenantOAuthService::offered_providers(&slug, exec).unwrap(),
+        [] as [std::string::String; 0]
+    );
     assert_eq!(get(&slug).1["secret_available"], false);
 }

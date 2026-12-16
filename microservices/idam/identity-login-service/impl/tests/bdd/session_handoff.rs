@@ -91,8 +91,8 @@ fn authenticate() -> (String, Option<String>) {
         method: Method::POST,
         path: "/auth/register".into(),
         handler_name: "auth_register".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: RegisterReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email: email.clone(),
@@ -111,8 +111,8 @@ fn authenticate() -> (String, Option<String>) {
         method: Method::POST,
         path: "/auth/login".into(),
         handler_name: "auth_login".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: LoginReq {
             client_id: FIXTURE_WEB_CLIENT.to_string(),
             email,
@@ -138,8 +138,8 @@ fn mint(
         method: Method::POST,
         path: "/auth/session/code".into(),
         handler_name: "auth_session_code".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: CodeReq {
             access_token: access_token.to_string(),
             refresh_token,
@@ -159,8 +159,8 @@ fn redeem(
         method: Method::POST,
         path: "/auth/token".into(),
         handler_name: "auth_token".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: TokenReq {
             actor_token: None,
             client_id: None,

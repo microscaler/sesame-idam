@@ -11,8 +11,8 @@ fn openid_configuration_returns_populated_document() {
         method: Method::GET,
         path: "/.well-known/openid-configuration".into(),
         handler_name: "openid_configuration".into(),
-        path_params: Default::default(),
-        query_params: Default::default(),
+        path_params: brrtrouter::typed::Params::default(),
+        query_params: brrtrouter::typed::Params::default(),
         data: Request {},
         jwt_claims: None,
     };
