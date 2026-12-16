@@ -23,10 +23,28 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt
+          components: rustfmt, clippy
       - name: rustfmt
         working-directory: microservices
         run: cargo fmt --all -- --check
       - name: cargo check
         working-directory: microservices
         run: cargo check --workspace --all-targets --locked
+      # `just lint-rust` (justfile), the same command with --locked: pedantic clippy on the impl, database and migrator
+      # crates, any finding fails the job. Change the two together. After cargo check, so a compile error shows there
+      # first; it reuses that step's build in target/. gen/ crates are generated (brrtrouter-gen) and not linted.
+      # sesame-common is not gated yet: its pedantic backlog (`just lint-common`, warnings only) is cleared first, then
+      # it joins this list.
+      - name: clippy (pedantic)
+        working-directory: microservices
+        run: >-
+          cargo clippy --all-targets --all-features --no-deps --locked
+          -p sesame_idam_database
+          -p sesame_idam_migrator
+          -p sesame_idam_identity_login_service
+          -p sesame_idam_identity_session_service
+          -p sesame_idam_identity_user_mgmt_service
+          -p sesame_idam_authz_core
+          -p sesame_idam_api_keys
+          -p sesame_idam_org_mgmt
+          -- -D warnings -W clippy::pedantic
