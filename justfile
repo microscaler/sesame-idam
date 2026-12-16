@@ -497,6 +497,7 @@ check:
 # Lints the impl crates + database + migrator (strict: -D warnings).
 # sesame-common is linted separately via lint-common (Phase 1: warn) until its
 # pedantic backlog (~380 findings, mostly missing `# Errors` docs) is cleared.
+# .github/workflows/pr.yml runs the same command (with --locked) as the "clippy (pedantic)" gate: change both together.
 lint-rust:
     @echo "🔍 Linting Rust workspace..."
     @cd microservices && cargo clippy --all-targets --all-features --no-deps \
